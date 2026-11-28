@@ -89,6 +89,15 @@ const Profile = () => {
   const profileQuery = useProfile(userId, user?.id);
   // Mentorship is people-only: business accounts don't get "Request mentorship".
   const myRole = useMyRole(user?.id).data;
+  const isBusinessAccount = (profileQuery.data?.profile as { role?: string } | null | undefined)?.role === 'business';
+  const ownBusinessQuery = useQuery({
+    queryKey: ["business-id-for-owner", userId],
+    enabled: !!user && !!userId && !!profileQuery.data?.profile,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("get_business_id_for_owner" as never, { _owner: userId } as never);
+      return (data as string | null) ?? null;
+    },
+  });
   const profile = profileQuery.data?.profile ?? null;
   const professionalProfile = profileQuery.data?.professionalProfile ?? null;
   const loading = authLoading || profileQuery.isLoading;
@@ -503,6 +512,21 @@ const Profile = () => {
               )}
             </CardContent>
           </Card>
+
+          {ownBusinessQuery.data && (
+            <Card className="shadow-soft mb-8 border-primary/30 bg-primary/5">
+              <CardContent className="py-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-foreground">
+                  {isBusinessAccount
+                    ? (isOwnProfile ? "This is your business account." : `${personName(profile)} is a business on Muslim Pros Network.`)
+                    : (isOwnProfile ? "You also have a business page." : `${personName(profile, "This member")} also has a business page.`)}
+                </p>
+                <Button asChild size="sm" variant="hero">
+                  <Link to={`/business/${ownBusinessQuery.data}`}>View business page</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           {hasMain ? (
             <div className="grid lg:grid-cols-3 gap-8">

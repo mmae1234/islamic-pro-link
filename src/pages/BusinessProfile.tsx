@@ -104,6 +104,13 @@ const [favoriteBusinessIds, setFavoriteBusinessIds] = useState<string[]>([]);
     if (id) setSeo('Business Profile – Muslim Pros', 'View business details, services, and team', canonical);
   }, [id, canonical]);
 
+  useEffect(() => {
+    if (!business?.name) return;
+    const where = [business.city, business.state].filter(Boolean).join(', ');
+    const desc = (business.bio || `${business.name}${where ? ` in ${where}` : ''} on Muslim Professionals Network.`).replace(/\s+/g, ' ').slice(0, 160);
+    setSeo(`${business.name} | Muslim Professionals Network`, desc, canonical);
+  }, [business, canonical]);
+
   // Load this user's business favorites from DB
   useEffect(() => {
     const loadFavs = async () => {
@@ -270,21 +277,8 @@ const handleRequestLink = async () => {
           <Card className="shadow-soft">
             <CardContent className="py-10 text-center">
               <Building2 className="w-10 h-10 mx-auto text-muted-foreground" />
-              {user ? (
-                <>
-                  <h1 className="mt-4 text-2xl font-bold text-foreground">Page not found</h1>
-                  <p className="text-muted-foreground mt-2">This page may have been removed, or is waiting for approval.</p>
-                </>
-              ) : (
-                <>
-                  <h1 className="mt-4 text-2xl font-bold text-foreground">Sign in to view this page</h1>
-                  <p className="text-muted-foreground mt-2">Business and organization pages are for members. Joining is free.</p>
-                  <div className="mt-5 flex justify-center gap-2">
-                    <Button asChild variant="hero"><Link to="/signup">Join free</Link></Button>
-                    <Button asChild variant="outline"><Link to="/login">Sign in</Link></Button>
-                  </div>
-                </>
-              )}
+              <h1 className="mt-4 text-2xl font-bold text-foreground">Page not found</h1>
+              <p className="text-muted-foreground mt-2">This page may have been removed, or is waiting for approval.</p>
             </CardContent>
           </Card>
         </main>
