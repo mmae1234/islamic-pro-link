@@ -37,6 +37,7 @@ interface BusinessAccount {
   phone: string | null;
   website: string | null;
   logo_url: string | null;
+  cover_url?: string | null;
   status: string;
   kind?: string | null;
   org_type?: string | null;
@@ -269,8 +270,21 @@ const handleRequestLink = async () => {
           <Card className="shadow-soft">
             <CardContent className="py-10 text-center">
               <Building2 className="w-10 h-10 mx-auto text-muted-foreground" />
-              <h1 className="mt-4 text-2xl font-bold text-foreground">Business Not Found</h1>
-              <p className="text-muted-foreground mt-2">This business profile may have been removed or is not available.</p>
+              {user ? (
+                <>
+                  <h1 className="mt-4 text-2xl font-bold text-foreground">Page not found</h1>
+                  <p className="text-muted-foreground mt-2">This page may have been removed, or is waiting for approval.</p>
+                </>
+              ) : (
+                <>
+                  <h1 className="mt-4 text-2xl font-bold text-foreground">Sign in to view this page</h1>
+                  <p className="text-muted-foreground mt-2">Business and organization pages are for members. Joining is free.</p>
+                  <div className="mt-5 flex justify-center gap-2">
+                    <Button asChild variant="hero"><Link to="/signup">Join free</Link></Button>
+                    <Button asChild variant="outline"><Link to="/login">Sign in</Link></Button>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </main>
@@ -301,6 +315,7 @@ const handleRequestLink = async () => {
 
   const checklist = [
     { label: 'Add your logo', done: !!business.logo_url },
+    { label: 'Add a cover photo', done: !!business.cover_url },
     { label: 'Write an About', done: !!business.bio },
     ...(isOrg ? [] : [{ label: 'List your services', done: !!business.services }, { label: 'Pick your sector', done: !!business.sector }]),
     { label: 'Add your city', done: !!business.city },
@@ -316,9 +331,11 @@ const handleRequestLink = async () => {
           {/* Header */}
           <Card className="shadow-soft overflow-hidden">
             <div
-              className="h-28 sm:h-36"
+              className="h-32 sm:h-48 bg-center bg-cover"
               aria-hidden="true"
-              style={{ backgroundImage: "radial-gradient(hsl(0 0% 100% / 0.12) 1px, transparent 1px), var(--gradient-primary)", backgroundSize: "18px 18px, auto" }}
+              style={business.cover_url
+                ? { backgroundImage: `url("${business.cover_url}")` }
+                : { backgroundImage: "radial-gradient(hsl(0 0% 100% / 0.12) 1px, transparent 1px), var(--gradient-primary)", backgroundSize: "18px 18px, auto" }}
             />
             <CardContent className="pt-0">
               <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5">
