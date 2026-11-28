@@ -41,6 +41,7 @@ const EditBusinessProfile = () => {
   // Business profile data
   const [name, setName] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [coverUrl, setCoverUrl] = useState('');
   const [bio, setBio] = useState('');
   const [services, setServices] = useState('');
   const [sector, setSector] = useState('');
@@ -103,6 +104,7 @@ const EditBusinessProfile = () => {
       setAccountId(businessData.id);
       setName(businessData.name || '');
       setLogoUrl(businessData.logo_url || '');
+      setCoverUrl((businessData as { cover_url?: string | null }).cover_url || '');
       setBio(businessData.bio || '');
       setServices(businessData.services || '');
       setSector(businessData.sector || '');
@@ -181,6 +183,7 @@ const EditBusinessProfile = () => {
         .update({
           name: name || null,
           logo_url: logoUrl || null,
+          cover_url: coverUrl || null,
           bio: bio || null,
           services: services || null,
           sector: sector || null,
@@ -287,6 +290,15 @@ const EditBusinessProfile = () => {
                     size="lg"
                   />
                 </div>
+              </div>
+
+              {/* Cover photo */}
+              <div>
+                <Label className="text-base font-medium">Cover photo (optional)</Label>
+                <p className="text-sm text-muted-foreground mb-2">
+                  A wide photo shown across the top of your page: your storefront, team, venue or work. Best at 1600 × 400.
+                </p>
+                <ImageUpload currentImageUrl={coverUrl} onImageChange={(u) => setCoverUrl(u ?? '')} variant="cover" />
               </div>
 
               {/* Business Name */}

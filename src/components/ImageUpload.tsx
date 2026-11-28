@@ -12,14 +12,18 @@ interface ImageUploadProps {
   onImageChange: (imageUrl: string | null) => void;
   fallbackInitials?: string;
   size?: 'sm' | 'md' | 'lg';
+  /** 'cover' = wide banner image (business/organization pages). */
+  variant?: 'avatar' | 'cover';
 }
 
 export const ImageUpload: React.FC<ImageUploadProps> = ({
   currentImageUrl,
   onImageChange,
   fallbackInitials = '?',
-  size = 'md'
+  size = 'md',
+  variant = 'avatar'
 }) => {
+  const isCover = variant === 'cover';
   const [uploading, setUploading] = useState(false);
   const [moderating, setModerating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -56,7 +60,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       }
 
       // Client-side compression to keep storage + bandwidth small
-      const processed = await compressImage(file, { maxDimension: 1024, quality: 0.82 });
+      const processed = await compressImage(file, { maxDimension: isCover ? 1600 : 1024, quality: 0.82 });
 
       // Upload to Supabase Storage
       const fileExt = (processed.type === 'image/webp' ? 'webp' : 'jpg');
@@ -107,7 +111,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       
       toast({
         title: "Image uploaded successfully",
-        description: "Your profile picture has been updated.",
+        description: isCover ? "Your cover photo has been updated." : "Your profile picture has been updated.",
       });
 
     } catch (error) {
@@ -136,7 +140,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       
       toast({
         title: "Image removed",
-        description: "Your profile picture has been removed.",
+        description: isCover ? "Your cover photo has been removed." : "Your profile picture has been removed.",
       });
     } catch (error) {
       console.error('Error removing image:', error);
@@ -158,17 +162,26 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   const isLoading = uploading || moderating;
 
   return (
-    <div className="flex flex-col items-center space-y-4">
+    <div className={`flex flex-col space-y-4 ${isCover ? 'items-stretch' : 'items-center'}`}>
       <div className="relative">
-        <Avatar className={sizeClasses[size]}>
-          <AvatarImage src={currentImageUrl} alt="Profile picture" />
-          <AvatarFallback className="text-lg font-semibold">
-            {fallbackInitials}
-          </AvatarFallback>
-        </Avatar>
+        {isCover ? (
+          <div
+            className="w-full aspect-[4/1] rounded-lg overflow-hidden bg-cover bg-center"
+            style={{ backgroundImage: currentImageUrl ? `url("${currentImageUrl}")` : 'var(--gradient-primary)' }}
+            role="img"
+            aria-label={currentImageUrl ? 'Cover photo' : 'No cover photo yet'}
+          />
+        ) : (
+          <Avatar className={sizeClasses[size]}>
+            <AvatarImage src={currentImageUrl} alt="Profile picture" />
+            <AvatarFallback className="text-lg font-semibold">
+              {fallbackInitials}
+            </AvatarFallback>
+          </Avatar>
+        )}
         
         {isLoading && (
-          <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
+          <div className={`absolute inset-0 bg-black/50 flex items-center justify-center ${isCover ? 'rounded-lg' : 'rounded-full'}`}>
             <Loader2 className="h-6 w-6 text-white animate-spin" />
           </div>
         )}
@@ -193,7 +206,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
           disabled={isLoading}
         >
           <Upload className="h-4 w-4 mr-2" />
-          {currentImageUrl ? 'Change Photo' : 'Upload Photo'}
+          {isCover ? (currentImageUrl ? 'Change cover' : 'Upload cover') : currentImageUrl ? 'Change Photo' : 'Upload Photo'}
         </Button>
       </div>
 
