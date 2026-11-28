@@ -1172,6 +1172,7 @@ export type Database = {
           bio: string
           city: string
           country: string
+          cover_url: string
           created_at: string
           id: string
           kind: string
@@ -1205,6 +1206,7 @@ export type Database = {
           youtube_url: string
         }[]
       }
+      get_business_id_for_owner: { Args: { _owner: string }; Returns: string }
       get_business_owner_id: { Args: { _business_id: string }; Returns: string }
       get_business_sectors: {
         Args: never
@@ -1293,6 +1295,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      image_is_approved: {
+        Args: { _owner: string; _url: string }
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
