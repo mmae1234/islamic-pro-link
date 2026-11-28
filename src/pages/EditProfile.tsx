@@ -81,7 +81,6 @@ const EditProfile = () => {
   const [linkedinUrl, setLinkedinUrl] = useState('');
   const [twitterUrl, setTwitterUrl] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
-  const [tiktokUrl, setTiktokUrl] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [telegramUrl, setTelegramUrl] = useState('');
 
@@ -162,7 +161,6 @@ const EditProfile = () => {
         setLinkedinUrl(professionalData.linkedin_url || '');
         setTwitterUrl(professionalData.twitter_url || '');
         setYoutubeUrl(professionalData.youtube_url || '');
-        setTiktokUrl(professionalData.tiktok_url || '');
         setWhatsappNumber(professionalData.whatsapp_number || '');
         setTelegramUrl(professionalData.telegram_url || '');
       }
@@ -192,7 +190,6 @@ const EditProfile = () => {
         ['LinkedIn', linkedinUrl, setLinkedinUrl],
         ['X (Twitter)', twitterUrl, setTwitterUrl],
         ['YouTube', youtubeUrl, setYoutubeUrl],
-        ['TikTok', tiktokUrl, setTiktokUrl],
         ['Telegram', telegramUrl, setTelegramUrl],
       ];
       const sanitizedUrls: Record<string, string> = {};
@@ -258,7 +255,7 @@ const EditProfile = () => {
             linkedin_url: sanitizedUrls['LinkedIn'] || null,
             twitter_url: sanitizedUrls['X (Twitter)'] || null,
             youtube_url: sanitizedUrls['YouTube'] || null,
-            tiktok_url: sanitizedUrls['TikTok'] || null,
+            tiktok_url: null,
             whatsapp_number: phoneRes.sanitized || null,
             telegram_url: sanitizedUrls['Telegram'] || null,
           },
@@ -528,10 +525,6 @@ const EditProfile = () => {
                   <div>
                     <Label htmlFor="youtube">YouTube URL</Label>
                     <Input id="youtube" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="https://youtube.com/@yourchannel" />
-                  </div>
-                  <div>
-                    <Label htmlFor="tiktok">TikTok URL</Label>
-                    <Input id="tiktok" value={tiktokUrl} onChange={(e) => setTiktokUrl(e.target.value)} placeholder="https://tiktok.com/@yourhandle" />
                   </div>
                   <div>
                     <Label htmlFor="whatsapp">WhatsApp Number</Label>
