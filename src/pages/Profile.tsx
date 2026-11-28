@@ -392,14 +392,14 @@ const Profile = () => {
               style={{ backgroundImage: "radial-gradient(hsl(0 0% 100% / 0.12) 1px, transparent 1px), var(--gradient-primary)", backgroundSize: "18px 18px, auto" }}
             />
             <CardContent className="pt-0">
-              <div className="flex flex-col md:flex-row md:items-end gap-4 -mt-12 sm:-mt-14">
-                <Avatar className="w-24 h-24 sm:w-28 sm:h-28 ring-4 ring-background shadow-md">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5">
+                <Avatar className="w-24 h-24 sm:w-28 sm:h-28 -mt-12 sm:-mt-14 shrink-0 ring-4 ring-background shadow-md">
                   <AvatarImage src={avatarUrl} />
                   <AvatarFallback className="text-2xl font-semibold bg-primary text-primary-foreground">
                     {personInitials(profile, 'U')}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0 md:pb-1">
+                <div className="flex-1 min-w-0 sm:pt-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{personName(profile)}</h1>
                     {isOwnProfile && (
