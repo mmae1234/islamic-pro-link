@@ -9,7 +9,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Phone, Globe, Building2, Users, ExternalLink, ArrowRight, Heart, MessageCircle, Flag } from "lucide-react";
+import { Mail, Phone, Globe, Building2, Users, ExternalLink, ArrowRight, Heart, MessageCircle, Flag, MapPin, BadgeCheck, Landmark, MoreVertical, CheckCircle2, Circle, Info, Briefcase, Send } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import BlockUserButton from "@/components/BlockUserButton";
 import ReportDialog from "@/components/ReportDialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -279,226 +281,263 @@ const handleRequestLink = async () => {
 
   const fullLocation = [business.city, business.state, business.country].filter(Boolean).join(', ');
   const isOrg = business.kind === 'organization';
+  const isOwner = !!user && user.id === business.owner_id;
+  const noun = isOrg ? 'organization' : 'business';
+  const address = business.address_line1
+    ? [business.address_line1, business.address_line2, business.postal_code].filter(Boolean).join(', ')
+    : null;
+  const socials = ([
+    ['LinkedIn', business.linkedin_url],
+    ['Facebook', business.facebook_url],
+    ['Instagram', business.instagram_url],
+    ['X (Twitter)', business.twitter_url],
+    ['YouTube', business.youtube_url],
+    ['TikTok', business.tiktok_url],
+    ['Telegram', business.telegram_url],
+    ['WhatsApp', business.whatsapp_number ? `https://wa.me/${business.whatsapp_number.replace(/\D/g, '')}` : null],
+  ] as const).filter(([, u]) => !!u) as Array<readonly [string, string]>;
+  const hasContact = !!(business.email || business.phone || business.website || address || socials.length);
+  const websiteHost = (() => { try { return business.website ? new URL(business.website).hostname.replace(/^www\./, '') : null; } catch { return business.website; } })();
+
+  const checklist = [
+    { label: 'Add your logo', done: !!business.logo_url },
+    { label: 'Write an About', done: !!business.bio },
+    ...(isOrg ? [] : [{ label: 'List your services', done: !!business.services }, { label: 'Pick your sector', done: !!business.sector }]),
+    { label: 'Add your city', done: !!business.city },
+    { label: 'Add an email, phone or website', done: !!(business.email || business.phone || business.website) },
+  ];
+  const doneCount = checklist.filter((c) => c.done).length;
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <article className="space-y-8">
-          <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div className="flex items-center gap-4">
-              {/* Business Logo */}
-              <Avatar className="h-20 w-20 md:h-24 md:w-24">
-                <AvatarImage src={business.logo_url || undefined} alt={`${business.name || 'Business'} logo`} />
-                <AvatarFallback>{(business.name?.[0] || '?').toUpperCase()}</AvatarFallback>
-              </Avatar>
-              <div>
-                <h1 className="text-3xl md:text-4xl font-bold text-foreground">{business.name || (isOrg ? 'Unnamed organization' : 'Unnamed Business')}</h1>
-                {isOrg && (
-                  <Badge variant="secondary" className="mt-2">{orgTypeLabel(business.org_type)}</Badge>
+      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <article className="max-w-5xl mx-auto space-y-8">
+          {/* Header */}
+          <Card className="shadow-soft overflow-hidden">
+            <div
+              className="h-28 sm:h-36"
+              aria-hidden="true"
+              style={{ backgroundImage: "radial-gradient(hsl(0 0% 100% / 0.12) 1px, transparent 1px), var(--gradient-primary)", backgroundSize: "18px 18px, auto" }}
+            />
+            <CardContent className="pt-0">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5">
+                <Avatar className="h-24 w-24 sm:h-28 sm:w-28 -mt-12 sm:-mt-14 shrink-0 rounded-xl ring-4 ring-background shadow-md bg-background">
+                  <AvatarImage src={business.logo_url || undefined} alt={`${business.name || 'Business'} logo`} className="object-contain" />
+                  <AvatarFallback className="rounded-xl text-3xl font-semibold bg-primary text-primary-foreground">
+                    {isOrg ? <Landmark className="w-10 h-10" /> : (business.name?.[0] || '?').toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0 sm:pt-4">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+                    {business.name || (isOrg ? 'Unnamed organization' : 'Unnamed business')}
+                  </h1>
+                  {fullLocation && (
+                    <p className="flex items-center text-sm text-muted-foreground mt-1">
+                      <MapPin className="w-4 h-4 mr-1.5 shrink-0" /> {fullLocation}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 mt-4">
+                {isOrg ? (
+                  <Badge className="gap-1 bg-primary/10 text-primary border-primary/20 hover:bg-primary/10">
+                    <Landmark className="w-3.5 h-3.5" /> {orgTypeLabel(business.org_type)}
+                  </Badge>
+                ) : (
+                  <Badge className="gap-1 bg-primary/10 text-primary border-primary/20 hover:bg-primary/10">
+                    <Building2 className="w-3.5 h-3.5" /> Muslim-owned business
+                  </Badge>
                 )}
-                {isOrg && !business.verified && (
-                  <p className="text-sm text-muted-foreground mt-2">Waiting for approval. Only you and the site admin can see this page.</p>
+                {business.verified && (
+                  <Badge className="gap-1 bg-accent/20 text-foreground border-accent/40 hover:bg-accent/20">
+                    <BadgeCheck className="w-3.5 h-3.5" /> {isOrg ? 'Approved' : 'Verified'}
+                  </Badge>
                 )}
-                {fullLocation && (
-                  <p className="text-muted-foreground mt-1">{fullLocation}</p>
+                {!isOrg && business.sector && <Badge variant="outline">{business.sector}</Badge>}
+                {(business.occupations ?? []).slice(0, 4).map((o) => <Badge key={o} variant="outline">{o}</Badge>)}
+              </div>
+              {isOrg && !business.verified && (
+                <p className="text-sm text-muted-foreground mt-3">Waiting for approval. Only you and the site admin can see this page.</p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2 mt-5">
+                {isOwner ? (
+                  <Button variant="accent" size="sm" asChild>
+                    <Link to="/edit-business-profile">Edit {noun} profile</Link>
+                  </Button>
+                ) : (
+                  <>
+                    {user && business.owner_id && (
+                      <Button variant="hero" size="sm" asChild>
+                        <Link to={`/messages?recipient=${business.owner_id}&name=${encodeURIComponent(business.name || 'Business')}`}>
+                          <MessageCircle className="w-4 h-4 mr-2" /> Message
+                        </Link>
+                      </Button>
+                    )}
+                    {business.website && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={business.website} target="_blank" rel="noopener noreferrer">
+                          <Globe className="w-4 h-4 mr-2" /> Website <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                        </a>
+                      </Button>
+                    )}
+                    <Button variant="outline" size="sm" onClick={toggleFavorite}>
+                      <Heart className={`w-4 h-4 mr-2 ${isFavorited ? 'fill-current text-favorite' : ''}`} /> {isFavorited ? 'Saved' : 'Save'}
+                    </Button>
+                    {user && business.owner_id && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="More options">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => setReportOpen(true)} className="text-destructive">
+                            <Flag className="w-4 h-4 mr-2" /> Report
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <div className="w-full">
+                              <BlockUserButton
+                                targetUserId={business.owner_id}
+                                targetUserName={business.name || `this ${noun}`}
+                                variant="ghost"
+                                size="sm"
+                                className="w-full justify-start p-0 h-auto text-destructive hover:text-destructive"
+                              />
+                            </div>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                    {!user && <p className="text-sm text-muted-foreground ml-1">Sign in to message this {noun}.</p>}
+                  </>
                 )}
               </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Main column */}
+            <div className="lg:col-span-2 space-y-6">
+              {isOwner && doneCount < checklist.length && (
+                <Card className="shadow-soft border-accent/40">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Complete your {noun} page</CardTitle>
+                    <p className="text-sm text-muted-foreground">Complete pages get more visits and messages. {doneCount} of {checklist.length} done.</p>
+                    <Progress value={(doneCount / checklist.length) * 100} className="h-2" />
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-sm">
+                    {checklist.map((c) => (
+                      <div key={c.label} className={`flex items-center gap-2 ${c.done ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+                        {c.done ? <CheckCircle2 className="w-4 h-4 text-primary" /> : <Circle className="w-4 h-4 text-muted-foreground" />}
+                        {c.label}
+                      </div>
+                    ))}
+                    <Button asChild variant="accent" size="sm" className="mt-2">
+                      <Link to="/edit-business-profile">Finish my page</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+
+              {business.bio && (
+                <Card className="shadow-soft">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg"><Info className="w-5 h-5 text-primary" /> About</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-foreground leading-relaxed whitespace-pre-wrap">{business.bio}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {!isOrg && business.services && (
+                <Card className="shadow-soft">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg"><Briefcase className="w-5 h-5 text-primary" /> Services</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-foreground leading-relaxed whitespace-pre-wrap">{business.services}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {isOrg && <OrgEventsSection orgId={business.id} signedIn={!!user} />}
+              <OpenPostsSection businessId={business.id} signedIn={!!user} />
+
+              {!business.bio && !business.services && !isOwner && (
+                <p className="text-center text-muted-foreground">This {noun} hasn't added a description yet.</p>
+              )}
             </div>
-<div className="flex flex-wrap gap-2">
-  {user && (
-    <>
-      {business.owner_id && user.id !== business.owner_id && (
-        <Button variant="accent" asChild>
-          <Link
-            to={`/messages?recipient=${business.owner_id}&name=${encodeURIComponent(business.name || 'Business')}`}
-            aria-label="Message this business"
-          >
-            <MessageCircle className="w-4 h-4 mr-2" /> Message
-          </Link>
-        </Button>
-      )}
-      {business.owner_id && user.id !== business.owner_id && (
-        <BlockUserButton 
-          targetUserId={business.owner_id} 
-          targetUserName={business.name || 'this business'} 
-          variant="outline"
-          size="sm"
-        />
-      )}
-      {business.owner_id && user.id !== business.owner_id && (
-        <Button variant="outline" size="sm" onClick={() => setReportOpen(true)}>
-          <Flag className="w-4 h-4 mr-2" /> Report
-        </Button>
-      )}
-    </>
-  )}
-  {business.website && (
-    <Button variant="accent" asChild>
-      <a href={business.website} target="_blank" rel="noopener noreferrer" aria-label="Visit website">
-        <Globe className="w-4 h-4 mr-2" /> Website <ExternalLink className="w-4 h-4 ml-1" />
-      </a>
-    </Button>
-  )}
-  {(!user || user.id !== business.owner_id) && (
-    <Button variant={isFavorited ? "default" : "outline"} onClick={toggleFavorite}>
-      <Heart className={`w-4 h-4 mr-2 ${isFavorited ? 'fill-current' : ''}`} /> {isFavorited ? 'Favorited' : 'Favorite'}
-    </Button>
-  )}
-  {user && user.id === business.owner_id && (
-    <Button variant="accent" asChild>
-      <Link to="/edit-business-profile">{isOrg ? 'Edit Organization Profile' : 'Edit Business Profile'}</Link>
-    </Button>
-  )}
-  {!user && (
-    <p className="text-sm text-muted-foreground ml-1">Sign in to message this business.</p>
-  )}
-</div>
-          </header>
 
-          {/* About / Description */}
-          {business.bio && (
-            <section>
-              <Card className="shadow-soft">
-                <CardHeader>
-                  <CardTitle>About Us</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-foreground whitespace-pre-wrap">{business.bio}</p>
-                </CardContent>
-              </Card>
-            </section>
-          )}
+            {/* Sidebar */}
+            <div className="space-y-6">
+              {hasContact ? (
+                <Card className="shadow-soft">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg"><Send className="w-5 h-5 text-primary" /> Contact</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    {address && <p className="flex items-start gap-2"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" /> {address}</p>}
+                    {business.phone && (
+                      <a href={`tel:${business.phone}`} className="flex items-center gap-2 text-primary hover:underline"><Phone className="w-4 h-4" /> {formatPhone(business.phone)}</a>
+                    )}
+                    {business.email && (
+                      <a href={`mailto:${business.email}`} className="flex items-center gap-2 text-primary hover:underline break-all"><Mail className="w-4 h-4 shrink-0" /> {business.email}</a>
+                    )}
+                    {business.website && (
+                      <a href={business.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline break-all"><Globe className="w-4 h-4 shrink-0" /> {websiteHost}</a>
+                    )}
+                    {socials.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {socials.map(([label, url]) => (
+                          <Button key={label} asChild variant="outline" size="sm" className="h-7 text-xs">
+                            <a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : !user ? (
+                <Card className="shadow-soft">
+                  <CardContent className="pt-6 text-sm text-muted-foreground">
+                    Contact details are shown to signed-in members. <Link to="/login" className="text-primary hover:underline">Sign in</Link>
+                  </CardContent>
+                </Card>
+              ) : null}
 
-          {/* Organizations: upcoming events */}
-          {isOrg && <OrgEventsSection orgId={business.id} signedIn={!!user} />}
-          <OpenPostsSection businessId={business.id} signedIn={!!user} />
-
-          {/* Services / Sector */}
-          {!isOrg && (
-          <section>
-            <Card className="shadow-soft">
-              <CardHeader>
-                <CardTitle>Services & Expertise</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {business.sector && (
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">Sector & Industry</p>
-                    <Badge variant="secondary">{business.sector}</Badge>
-                  </div>
-                )}
-                {business.services && (
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-2">Services Offered</p>
-                    <p className="text-foreground whitespace-pre-wrap">{business.services}</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </section>
-          )}
-
-          {/* Contact Information */}
-          {(business.email || business.phone || business.website || business.address_line1 || business.facebook_url || business.instagram_url || business.linkedin_url || business.twitter_url || business.youtube_url || business.tiktok_url || business.whatsapp_number || business.telegram_url) && (
-            <section>
-              <Card className="shadow-soft">
-                <CardHeader>
-                  <CardTitle>Contact Information</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {business.address_line1 && (
-                    <p className="text-foreground">{business.address_line1}{business.address_line2 ? `, ${business.address_line2}` : ''}{business.postal_code ? `, ${business.postal_code}` : ''}</p>
-                  )}
-                  {business.email && (
-                    <p>
-                      <a href={`mailto:${business.email}`} className="text-primary hover:underline inline-flex items-center gap-2"><Mail className="w-4 h-4" /> {business.email}</a>
-                    </p>
-                  )}
-                  {business.phone && (
-                    <p>
-                      <a href={`tel:${business.phone}`} className="text-primary hover:underline inline-flex items-center gap-2"><Phone className="w-4 h-4" /> {formatPhone(business.phone)}</a>
-                    </p>
-                  )}
-                  {business.website && (
-                    <p>
-                      <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-2"><Globe className="w-4 h-4" /> {business.website}</a>
-                    </p>
-                  )}
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    {business.facebook_url && (
-                      <a href={business.facebook_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Facebook</a>
-                    )}
-                    {business.instagram_url && (
-                      <a href={business.instagram_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Instagram</a>
-                    )}
-                    {business.linkedin_url && (
-                      <a href={business.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">LinkedIn</a>
-                    )}
-                    {business.twitter_url && (
-                      <a href={business.twitter_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Twitter/X</a>
-                    )}
-                    {business.youtube_url && (
-                      <a href={business.youtube_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">YouTube</a>
-                    )}
-                    {business.tiktok_url && (
-                      <a href={business.tiktok_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">TikTok</a>
-                    )}
-                    {business.telegram_url && (
-                      <a href={business.telegram_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Telegram</a>
-                    )}
-                    {business.whatsapp_number && (
-                      <a href={`https://wa.me/${business.whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">WhatsApp</a>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
-          )}
-
-          {/* Team Members */}
-          <section>
-            <Card className="shadow-soft">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Users className="w-5 h-5" /> {isOrg ? 'Members' : 'Team Members'}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {team.length === 0 ? (
-                  <p className="text-muted-foreground">{isOrg ? 'No members listed yet.' : 'No team members listed yet.'}</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {(team.length > 0 || (user && !isOwner)) && (
+                <Card className="shadow-soft">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg"><Users className="w-5 h-5 text-primary" /> {isOrg ? 'Members' : 'Team'}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
                     {team.map((m) => (
-                      <Link key={m.user_id} to={`/profile/${m.user_id}`} className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-smooth">
-                        <Avatar className="h-10 w-10">
-                          <AvatarImage src={m.avatar_url || undefined} alt={`${m.first_name || ''} ${m.last_name || ''} avatar`} />
-                          <AvatarFallback>
+                      <Link key={m.user_id} to={`/profile/${m.user_id}`} className="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-muted/50 transition-smooth">
+                        <Avatar className="h-9 w-9">
+                          <AvatarImage src={m.avatar_url || undefined} alt="" />
+                          <AvatarFallback className="bg-primary text-primary-foreground text-xs">
                             {`${(m.first_name?.[0] || '?')}${(m.last_name?.[0] || '')}`.toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
-                        <div>
-                          <p className="font-medium text-foreground">{[m.first_name, m.last_name].filter(Boolean).join(' ') || 'Member'}</p>
-                          <p className="text-xs text-primary inline-flex items-center gap-1">View profile <ArrowRight className="w-3 h-3" /></p>
-                        </div>
+                        <span className="font-medium text-foreground text-sm">{[m.first_name, m.last_name].filter(Boolean).join(' ') || 'Member'}</span>
+                        <ArrowRight className="w-3.5 h-3.5 ml-auto text-muted-foreground" />
                       </Link>
                     ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </section>
-
-          {/* Link Request - bottom */}
-          {user && business && user.id !== business.owner_id && (
-            <section>
-              <Card className="shadow-soft">
-                <CardContent className="pt-6 flex justify-end">
-<Button variant="hero" onClick={handleRequestLink} disabled={linking || alreadyLinked || linkBlocked}>
-  {alreadyLinked ? 'Request sent' : linkBlocked ? 'Linking disabled' : isOrg ? "I'm a member" : 'I work here'}
-</Button>
-                </CardContent>
-              </Card>
-            </section>
-          )}
+                    {team.length === 0 && <p className="text-sm text-muted-foreground">No one listed yet.</p>}
+                    {user && !isOwner && (
+                      <Button variant="outline" size="sm" className="w-full" onClick={handleRequestLink} disabled={linking || alreadyLinked || linkBlocked}>
+                        {alreadyLinked ? 'Request sent' : linkBlocked ? 'Linking disabled' : isOrg ? "I'm a member" : 'I work here'}
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
         </article>
         {user && business.owner_id && user.id !== business.owner_id && (
           <ReportDialog
