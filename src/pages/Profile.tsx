@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import {
   User,
@@ -30,6 +31,8 @@ import {
   Send,
   Lock,
   BadgeCheck,
+  CheckCircle2,
+  Circle,
 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import ReportDialog from "@/components/ReportDialog";
@@ -224,358 +227,346 @@ const Profile = () => {
     );
   }
 
+  const pp = professionalProfile as (typeof professionalProfile & {
+    linkedin_url?: string | null; website?: string | null;
+    whatsapp_number?: string | null; telegram_url?: string | null;
+    facebook_url?: string | null; instagram_url?: string | null; twitter_url?: string | null;
+    youtube_url?: string | null; open_to?: string[] | null; verified_work_domain?: string | null;
+  }) | null;
+  const safeUrl = (u?: string | null) => {
+    if (!u) return null;
+    const v = u.trim();
+    const withProto = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+    try { const url = new URL(withProto); return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null; } catch { return null; }
+  };
+  const linkedin = safeUrl(pp?.linkedin_url);
+  const website = safeUrl(pp?.website);
+  const telegram = safeUrl(pp?.telegram_url);
+  const whatsapp = pp?.whatsapp_number?.trim() || null;
+  const socials = ([
+    ["Facebook", safeUrl(pp?.facebook_url)],
+    ["Instagram", safeUrl(pp?.instagram_url)],
+    ["X (Twitter)", safeUrl(pp?.twitter_url)],
+    ["YouTube", safeUrl(pp?.youtube_url)],
+  ] as const).filter(([, u]) => !!u) as Array<readonly [string, string]>;
+  const connected = isOwnProfile || messageStatus === "allowed";
+  const hasLinks = !!(linkedin || website || telegram || whatsapp || socials.length);
+  const showContact = !!pp && (hasLinks || !connected);
+
+  const commLabel = (m: string) => (m === "in_app_messaging" ? "In-app messaging" : m.replace(/_/g, " ").replace(/^\w/, (l) => l.toUpperCase()));
+  const languages = pp?.languages ?? [];
+  const comms = pp?.preferred_communication ?? [];
+  const hasDetails = !!pp && (pp.experience_years != null || !!pp.university || languages.length > 0 || comms.length > 0);
+
+  const skills = pp?.skills ?? [];
+  const hasMain = !!pp?.bio || skills.length > 0 || !!pp?.availability;
+  const headline = [pp?.occupation, pp?.sector].filter(Boolean).join(" • ");
+  const avatarUrl = (pp?.avatar_url ?? profile?.avatar_url) || undefined;
+  const firstName = personName({ first_name: profile?.first_name }) || "This member";
+
+  // Profile checklist for the owner.
+  const checklist = [
+    { label: "Add a photo", done: !!avatarUrl },
+    { label: "Add your job title and field", done: !!(pp?.occupation && pp?.sector) },
+    { label: "Write a short About", done: !!pp?.bio },
+    { label: "Add your skills", done: skills.length > 0 },
+    { label: "Add your city", done: !!pp?.city },
+    { label: "Add your education", done: !!pp?.university },
+  ];
+  const doneCount = checklist.filter((c) => c.done).length;
+
+  const contactCard = showContact && (
+    <Card className="shadow-soft">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Send className="w-5 h-5 text-primary" />
+          Contact &amp; links
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {linkedin && (
+          <a href={linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
+            <Linkedin className="w-4 h-4" /> LinkedIn
+          </a>
+        )}
+        {website && (
+          <a href={website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline break-all">
+            <Globe className="w-4 h-4 shrink-0" /> {new URL(website).hostname}
+          </a>
+        )}
+        {socials.map(([label, url]) => (
+          <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
+            <Globe className="w-4 h-4" /> {label}
+          </a>
+        ))}
+        {whatsapp && <p className="flex items-center gap-2"><Phone className="w-4 h-4" /> WhatsApp: {whatsapp}</p>}
+        {telegram && (
+          <a href={telegram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
+            <Send className="w-4 h-4" /> Telegram
+          </a>
+        )}
+        {!connected && (
+          <p className="text-xs text-muted-foreground">
+            Phone and Telegram details, if the member added them, are shared once they accept your message.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  const detailsCard = hasDetails && (
+    <Card className="shadow-soft">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Briefcase className="w-5 h-5 text-primary" />
+          Details
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        {pp?.experience_years != null && (
+          <div className="flex items-start gap-3">
+            <Calendar className="w-4 h-4 mt-0.5 text-muted-foreground" />
+            <div><p className="text-muted-foreground">Experience</p><p className="font-medium">{pp.experience_years} years</p></div>
+          </div>
+        )}
+        {pp?.university && (
+          <div className="flex items-start gap-3">
+            <GraduationCap className="w-4 h-4 mt-0.5 text-muted-foreground" />
+            <div><p className="text-muted-foreground">Education</p><p className="font-medium">{pp.university}</p></div>
+          </div>
+        )}
+        {languages.length > 0 && (
+          <div>
+            <p className="text-muted-foreground mb-2">Languages</p>
+            <div className="flex flex-wrap gap-1">
+              {languages.map((l: string) => <Badge key={l} variant="outline" className="text-xs">{l}</Badge>)}
+            </div>
+          </div>
+        )}
+        {comms.length > 0 && (
+          <div>
+            <p className="text-muted-foreground mb-2">Prefers</p>
+            <div className="flex flex-wrap gap-1">
+              {comms.map((m: string) => <Badge key={m} variant="outline" className="text-xs">{commLabel(m)}</Badge>)}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  const checklistCard = isOwnProfile && doneCount < checklist.length && (
+    <Card className="shadow-soft border-accent/40">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg">Complete your profile</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          Full profiles get found and messaged far more. {doneCount} of {checklist.length} done.
+        </p>
+        <Progress value={(doneCount / checklist.length) * 100} className="h-2" />
+      </CardHeader>
+      <CardContent className="space-y-2 text-sm">
+        {checklist.map((c) => (
+          <div key={c.label} className={`flex items-center gap-2 ${c.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+            {c.done ? <CheckCircle2 className="w-4 h-4 text-primary" /> : <Circle className="w-4 h-4 text-muted-foreground" />}
+            {c.label}
+          </div>
+        ))}
+        <Button asChild variant="accent" size="sm" className="mt-2">
+          <Link to="/edit-profile">Finish my profile</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
 
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-4xl mx-auto">
-          {/* Profile Header */}
-          <Card className="shadow-soft mb-8">
-            <CardContent className="pt-6">
-              <div className="flex flex-col md:flex-row items-start gap-6">
-                <Avatar className="w-24 h-24">
-                  <AvatarImage src={(professionalProfile?.avatar_url ?? profile?.avatar_url) || undefined} />
-                  <AvatarFallback className="text-2xl">
+          {/* Profile header */}
+          <Card className="shadow-soft mb-8 overflow-hidden">
+            <div
+              className="h-28 sm:h-32 bg-gradient-primary relative"
+              aria-hidden="true"
+              style={{ backgroundImage: "radial-gradient(hsl(0 0% 100% / 0.12) 1px, transparent 1px), var(--gradient-primary)", backgroundSize: "18px 18px, auto" }}
+            />
+            <CardContent className="pt-0">
+              <div className="flex flex-col md:flex-row md:items-end gap-4 -mt-12 sm:-mt-14">
+                <Avatar className="w-24 h-24 sm:w-28 sm:h-28 ring-4 ring-background shadow-md">
+                  <AvatarImage src={avatarUrl} />
+                  <AvatarFallback className="text-2xl font-semibold bg-primary text-primary-foreground">
                     {personInitials(profile, 'U')}
                   </AvatarFallback>
                 </Avatar>
-
-                <div className="flex-1">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-4">
-                        <h1 className="text-3xl font-bold text-foreground mb-2">
-                          {personName(profile)}
-                        </h1>
-                        {isOwnProfile && (
-                          <Button variant="outline" size="sm" asChild>
-                            <Link to="/edit-profile">Edit Profile</Link>
-                          </Button>
-                        )}
-                      </div>
-                      {professionalProfile?.occupation && professionalProfile?.sector && (
-                        <p className="text-lg text-muted-foreground mb-2">
-                          {professionalProfile.occupation} • {professionalProfile.sector}
-                        </p>
-                      )}
-                      {professionalProfile && (
-                        <div className="space-y-2">
-                          {(professionalProfile.city || professionalProfile.country) && (
-                            <div className="flex items-center text-muted-foreground">
-                              <MapPin className="w-4 h-4 mr-2" />
-                              {[professionalProfile.city, professionalProfile.state_province, professionalProfile.country].filter(Boolean).join(', ')}
-                            </div>
-                          )}
-                          {(professionalProfile as { verified_work_domain?: string | null }).verified_work_domain && (
-                            <div className="flex items-center text-primary text-sm font-medium" title="Confirmed with a code sent to a work email at this domain">
-                              <BadgeCheck className="w-4 h-4 mr-2" />
-                              Verified at {(professionalProfile as { verified_work_domain?: string | null }).verified_work_domain}
-                            </div>
-                          )}
-                          {(((professionalProfile as { open_to?: string[] | null }).open_to) ?? []).length > 0 && (
-                            <div className="flex flex-wrap gap-2" aria-label="Open to">
-                              {((professionalProfile as { open_to?: string[] | null }).open_to ?? []).map((t) => (
-                                <Badge key={t} variant="outline">{openToLabel(t)}</Badge>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {!isOwnProfile && user && (
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleToggleFavorite}
-                          disabled={toggleFavorite.isPending}
-                        >
-                          <Heart className={`w-4 h-4 mr-2 ${isFavorite ? 'fill-current text-favorite' : ''}`} />
-                          {isFavorite ? 'Unfavorite' : 'Favorite'}
-                        </Button>
-                        {messageStatus === "closed" ? (
-                          <Button variant="secondary" size="sm" disabled title="This member isn't accepting new messages">
-                            <Lock className="w-4 h-4 mr-2" />
-                            {(profile as { messaging_privacy?: string } | null)?.messaging_privacy === "mentorship_only"
-                              ? "Messages from mentors & mentees only"
-                              : "Not accepting messages"}
-                          </Button>
-                        ) : messageStatus !== "blocked" && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            disabled={messageStatusQuery.isLoading}
-                            onClick={() => {
-                              const partnerName = personName(profile) || 'Conversation';
-                              navigate(`/messages?recipient=${userId}&name=${encodeURIComponent(partnerName)}`);
-                            }}
-                          >
-                            <MessageCircle className="w-4 h-4 mr-2" />
-                            {messageStatus === "request" ? "Send message request" : "Message"}
-                          </Button>
-                        )}
-                        {professionalProfile?.is_mentor && myRole !== 'business' && user?.id !== userId && (
-                          <Button asChild variant="hero" size="sm">
-                            <Link to={`/mentorship?mentor=${userId}`}>
-                              <Users className="w-4 h-4 mr-2" />
-                              Request mentorship
-                            </Link>
-                          </Button>
-                        )}
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onClick={() => setShowReportDialog(true)}
-                              className="text-destructive"
-                            >
-                              <Flag className="w-4 h-4 mr-2" />
-                              Report Profile
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <div className="w-full">
-                                <BlockUserButton
-                                  targetUserId={userId!}
-                                  targetUserName={personName(profile)}
-                                  variant="ghost"
-                                  size="sm"
-                                  className="w-full justify-start p-0 h-auto text-destructive hover:text-destructive"
-                                />
-                              </div>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
+                <div className="flex-1 min-w-0 md:pb-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{personName(profile)}</h1>
+                    {isOwnProfile && (
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to="/edit-profile">Edit Profile</Link>
+                      </Button>
                     )}
                   </div>
+                  {headline && <p className="text-lg text-muted-foreground mt-1">{headline}</p>}
+                  {(pp?.city || pp?.country) && (
+                    <p className="flex items-center text-sm text-muted-foreground mt-1">
+                      <MapPin className="w-4 h-4 mr-1.5 shrink-0" />
+                      {[pp?.city, pp?.state_province, pp?.country].filter(Boolean).join(', ')}
+                    </p>
+                  )}
                 </div>
               </div>
+
+              {/* Badges */}
+              {(pp?.verified_work_domain || pp?.is_mentor || pp?.is_seeking_mentor || (pp?.open_to ?? []).length > 0) && (
+                <div className="flex flex-wrap gap-2 mt-4">
+                  {pp?.verified_work_domain && (
+                    <Badge className="gap-1 bg-primary/10 text-primary border-primary/20 hover:bg-primary/10" title="Confirmed with a code sent to a work email at this domain">
+                      <BadgeCheck className="w-3.5 h-3.5" /> Verified at {pp.verified_work_domain}
+                    </Badge>
+                  )}
+                  {pp?.is_mentor && (
+                    <Badge className="gap-1 bg-accent/20 text-foreground border-accent/40 hover:bg-accent/20">
+                      <Users className="w-3.5 h-3.5" /> Mentor
+                    </Badge>
+                  )}
+                  {pp?.is_seeking_mentor && (
+                    <Badge variant="outline" className="gap-1"><Users className="w-3.5 h-3.5" /> Looking for a mentor</Badge>
+                  )}
+                  {(pp?.open_to ?? []).map((t) => (
+                    <Badge key={t} variant="outline" className="border-primary/30 text-primary">Open to: {openToLabel(t)}</Badge>
+                  ))}
+                </div>
+              )}
+
+              {!isOwnProfile && user && (
+                <div className="flex flex-wrap items-center gap-2 mt-5">
+                  {messageStatus === "closed" ? (
+                    <Button variant="secondary" size="sm" disabled title="This member isn't accepting new messages">
+                      <Lock className="w-4 h-4 mr-2" />
+                      {(profile as { messaging_privacy?: string } | null)?.messaging_privacy === "mentorship_only"
+                        ? "Messages from mentors & mentees only"
+                        : "Not accepting messages"}
+                    </Button>
+                  ) : messageStatus !== "blocked" && (
+                    <Button
+                      variant="hero"
+                      size="sm"
+                      disabled={messageStatusQuery.isLoading}
+                      onClick={() => {
+                        const partnerName = personName(profile) || 'Conversation';
+                        navigate(`/messages?recipient=${userId}&name=${encodeURIComponent(partnerName)}`);
+                      }}
+                    >
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      {messageStatus === "request" ? "Send message request" : "Message"}
+                    </Button>
+                  )}
+                  {pp?.is_mentor && myRole !== 'business' && user?.id !== userId && (
+                    <Button asChild variant="accent" size="sm">
+                      <Link to={`/mentorship?mentor=${userId}`}>
+                        <Users className="w-4 h-4 mr-2" />
+                        Request mentorship
+                      </Link>
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={handleToggleFavorite} disabled={toggleFavorite.isPending}>
+                    <Heart className={`w-4 h-4 mr-2 ${isFavorite ? 'fill-current text-favorite' : ''}`} />
+                    {isFavorite ? 'Unfavorite' : 'Favorite'}
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="More options">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => setShowReportDialog(true)} className="text-destructive">
+                        <Flag className="w-4 h-4 mr-2" />
+                        Report Profile
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <div className="w-full">
+                          <BlockUserButton
+                            targetUserId={userId!}
+                            targetUserName={personName(profile)}
+                            variant="ghost"
+                            size="sm"
+                            className="w-full justify-start p-0 h-auto text-destructive hover:text-destructive"
+                          />
+                        </div>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
             </CardContent>
           </Card>
 
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Main Content */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Bio */}
-              {professionalProfile?.bio && (
-                <Card className="shadow-soft">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <User className="w-5 h-5" />
-                      About
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-foreground leading-relaxed">
-                      {professionalProfile.bio}
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Skills */}
-              {professionalProfile?.skills && professionalProfile.skills.length > 0 && (
-                <Card className="shadow-soft">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Star className="w-5 h-5" />
-                      Skills
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      {professionalProfile.skills.map((skill: string, index: number) => (
-                        <Badge key={index} variant="secondary">
-                          {skill}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Mentorship */}
-              {(professionalProfile?.is_mentor || professionalProfile?.is_seeking_mentor) && (
-                <Card className="shadow-soft">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Users className="w-5 h-5" />
-                      Mentorship
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      {professionalProfile.is_mentor && (
-                        <Badge variant="secondary" className="mr-2">
-                          Available as Mentor
-                        </Badge>
-                      )}
-                      {professionalProfile.is_seeking_mentor && (
-                        <Badge variant="outline" className="mr-2">
-                          Seeking Mentor
-                        </Badge>
-                      )}
-                    </div>
-                    {professionalProfile.availability && (
-                      <div className="mt-4">
-                        <p className="text-sm text-muted-foreground mb-1">Availability:</p>
-                        <Badge variant="outline">{professionalProfile.availability}</Badge>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-
-            {/* Sidebar */}
-            <div className="space-y-6">
-              {/* Contact & links */}
-              {professionalProfile && (() => {
-                const pp = professionalProfile as typeof professionalProfile & {
-                  linkedin_url?: string | null; website?: string | null;
-                  whatsapp_number?: string | null; telegram_url?: string | null;
-                  facebook_url?: string | null; instagram_url?: string | null; twitter_url?: string | null;
-                  youtube_url?: string | null; tiktok_url?: string | null;
-                };
-                const safeUrl = (u?: string | null) => {
-                  if (!u) return null;
-                  const v = u.trim();
-                  const withProto = /^https?:\/\//i.test(v) ? v : `https://${v}`;
-                  try { const url = new URL(withProto); return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null; } catch { return null; }
-                };
-                const linkedin = safeUrl(pp.linkedin_url);
-                const website = safeUrl(pp.website);
-                const telegram = safeUrl(pp.telegram_url);
-                const whatsapp = pp.whatsapp_number?.trim() || null;
-                const socials = ([
-                  ["Facebook", safeUrl(pp.facebook_url)],
-                  ["Instagram", safeUrl(pp.instagram_url)],
-                  ["X (Twitter)", safeUrl(pp.twitter_url)],
-                  ["YouTube", safeUrl(pp.youtube_url)],
-                  ["TikTok", safeUrl(pp.tiktok_url)],
-                ] as const).filter(([, u]) => !!u) as Array<readonly [string, string]>;
-                const connected = isOwnProfile || messageStatus === "allowed";
-                if (!linkedin && !website && !telegram && !whatsapp && socials.length === 0 && connected) return null;
-                return (
+          {hasMain ? (
+            <div className="grid lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-6">
+                {checklistCard}
+                {pp?.bio && (
                   <Card className="shadow-soft">
                     <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Send className="w-5 h-5" />
-                        Contact & Links
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <User className="w-5 h-5 text-primary" />
+                        About
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3 text-sm">
-                      {linkedin && (
-                        <a href={linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
-                          <Linkedin className="w-4 h-4" /> LinkedIn
-                        </a>
-                      )}
-                      {website && (
-                        <a href={website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline break-all">
-                          <Globe className="w-4 h-4 shrink-0" /> {new URL(website).hostname}
-                        </a>
-                      )}
-                      {socials.map(([label, url]) => (
-                        <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
-                          <Globe className="w-4 h-4" /> {label}
-                        </a>
-                      ))}
-                      {whatsapp && (
-                        <p className="flex items-center gap-2"><Phone className="w-4 h-4" /> WhatsApp: {whatsapp}</p>
-                      )}
-                      {telegram && (
-                        <a href={telegram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
-                          <Send className="w-4 h-4" /> Telegram
-                        </a>
-                      )}
-                      {!connected && (
-                        <p className="text-xs text-muted-foreground">
-                          Phone and Telegram details, if the member added them, are shared once they accept your message.
-                        </p>
-                      )}
+                    <CardContent>
+                      <p className="text-foreground leading-relaxed whitespace-pre-line">{pp.bio}</p>
                     </CardContent>
                   </Card>
-                );
-              })()}
-              {/* Personal Information */}
-              <Card className="shadow-soft">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <User className="w-5 h-5" />
-                    Personal Information
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {professionalProfile?.languages && professionalProfile.languages.length > 0 && (
-                    <div>
-                      <p className="text-muted-foreground mb-2">Languages:</p>
-                      <div className="flex flex-wrap gap-1">
-                        {professionalProfile.languages.map((language: string, index: number) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {language}
-                          </Badge>
-                        ))}
+                )}
+                {skills.length > 0 && (
+                  <Card className="shadow-soft">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <Star className="w-5 h-5 text-primary" />
+                        Skills
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex flex-wrap gap-2">
+                        {skills.map((skill: string) => <Badge key={skill} variant="secondary">{skill}</Badge>)}
                       </div>
-                    </div>
-                  )}
-
-                  {professionalProfile?.preferred_communication && (
-                    <div>
-                      <p className="text-muted-foreground mb-2">Preferred Communication:</p>
-                      <div className="flex flex-wrap gap-1">
-                        {professionalProfile.preferred_communication.map((method: string, index: number) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {method.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Professional Details */}
-              <Card className="shadow-soft">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Briefcase className="w-5 h-5" />
-                    Professional Details
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {professionalProfile && professionalProfile.experience_years != null && (
-                    <div>
-                      <div className="flex items-center text-muted-foreground mb-1">
-                        <Calendar className="w-4 h-4 mr-2" />
-                        Experience
-                      </div>
-                      <p className="font-medium">
-                        {professionalProfile.experience_years} years
-                      </p>
-                    </div>
-                  )}
-
-                  {professionalProfile?.university && (
-                    <div>
-                      <div className="flex items-center text-muted-foreground mb-1">
-                        <GraduationCap className="w-4 h-4 mr-2" />
-                        Education
-                      </div>
-                      <p className="font-medium">
-                        {professionalProfile.university}
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                )}
+                {pp?.availability && (pp.is_mentor || pp.is_seeking_mentor) && (
+                  <Card className="shadow-soft">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <Users className="w-5 h-5 text-primary" />
+                        Mentorship availability
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Badge variant="outline">{pp.availability}</Badge>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+              <div className="space-y-6">
+                {contactCard}
+                {detailsCard}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="max-w-2xl mx-auto space-y-6">
+              {checklistCard}
+              {!isOwnProfile && (
+                <p className="text-center text-muted-foreground">
+                  {firstName} hasn't added an About or skills yet.
+                </p>
+              )}
+              {contactCard}
+              {detailsCard}
+            </div>
+          )}
         </div>
       </main>
 

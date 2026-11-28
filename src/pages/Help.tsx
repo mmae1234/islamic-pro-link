@@ -242,7 +242,7 @@ const Help = () => {
                 <AccordionItem value="item-2f">
                   <AccordionTrigger>How do I add social media links to my profile?</AccordionTrigger>
                   <AccordionContent>
-                    Professionals: open Edit Profile and add your LinkedIn, website, and social links (Facebook, Instagram, X, YouTube, TikTok), plus WhatsApp or Telegram if you like. Links are shown to signed-in members; WhatsApp and Telegram only after you accept someone's message.
+                    Professionals: open Edit Profile and add your LinkedIn, website, and social links (Facebook, Instagram, X, YouTube), plus WhatsApp or Telegram if you like. Links are shown to signed-in members; WhatsApp and Telegram only after you accept someone's message.
                     Businesses: open the Business Dashboard and use the Social Links section to add Facebook, Instagram, LinkedIn, X, YouTube, TikTok, WhatsApp, or Telegram.
                   </AccordionContent>
                 </AccordionItem>
