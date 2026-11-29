@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { useEducation, degreeLabel, studentLine } from "@/lib/education";
 import { useToast } from "@/hooks/use-toast";
 import {
   User,
@@ -89,6 +90,7 @@ const Profile = () => {
   const profileQuery = useProfile(userId, user?.id);
   // Mentorship is people-only: business accounts don't get "Request mentorship".
   const myRole = useMyRole(user?.id).data;
+  const educationQuery = useEducation(userId, !!user);
   const isBusinessAccount = (profileQuery.data?.profile as { role?: string } | null | undefined)?.role === 'business';
   const ownBusinessQuery = useQuery({
     queryKey: ["business-id-for-owner", userId],
@@ -265,7 +267,9 @@ const Profile = () => {
   const commLabel = (m: string) => (m === "in_app_messaging" ? "In-app messaging" : m.replace(/_/g, " ").replace(/^\w/, (l) => l.toUpperCase()));
   const languages = pp?.languages ?? [];
   const comms = pp?.preferred_communication ?? [];
-  const hasDetails = !!pp && (pp.experience_years != null || !!pp.university || languages.length > 0 || comms.length > 0);
+  const education = educationQuery.data ?? [];
+  const student = studentLine(education);
+  const hasDetails = !!pp && (pp.experience_years != null || languages.length > 0 || comms.length > 0);
 
   const skills = pp?.skills ?? [];
   const hasMain = !!pp?.bio || skills.length > 0 || !!pp?.availability;
@@ -280,7 +284,7 @@ const Profile = () => {
     { label: "Write a short About", done: !!pp?.bio },
     { label: "Add your skills", done: skills.length > 0 },
     { label: "Add your city", done: !!pp?.city },
-    { label: "Add your education", done: !!pp?.university },
+    { label: "Add your education", done: education.length > 0 },
   ];
   const doneCount = checklist.filter((c) => c.done).length;
 
@@ -338,12 +342,6 @@ const Profile = () => {
             <div><p className="text-muted-foreground">Experience</p><p className="font-medium">{pp.experience_years} years</p></div>
           </div>
         )}
-        {pp?.university && (
-          <div className="flex items-start gap-3">
-            <GraduationCap className="w-4 h-4 mt-0.5 text-muted-foreground" />
-            <div><p className="text-muted-foreground">Education</p><p className="font-medium">{pp.university}</p></div>
-          </div>
-        )}
         {languages.length > 0 && (
           <div>
             <p className="text-muted-foreground mb-2">Languages</p>
@@ -360,6 +358,29 @@ const Profile = () => {
             </div>
           </div>
         )}
+      </CardContent>
+    </Card>
+  );
+
+  const educationCard = education.length > 0 && (
+    <Card className="shadow-soft">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <GraduationCap className="w-5 h-5 text-primary" />
+          Education
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        {education.map((e, i) => (
+          <div key={e.id ?? i}>
+            <p className="font-medium text-foreground">{e.school}</p>
+            <p className="text-muted-foreground">
+              {[degreeLabel(e.degree_level), e.field_of_study].filter(Boolean).join(", ")}
+              {(e.degree_level || e.field_of_study) && (e.grad_year || e.is_current) ? " · " : ""}
+              {e.is_current ? `Current student${e.grad_year ? `, class of ${e.grad_year}` : ""}` : e.grad_year ?? ""}
+            </p>
+          </div>
+        ))}
       </CardContent>
     </Card>
   );
@@ -428,11 +449,16 @@ const Profile = () => {
               </div>
 
               {/* Badges */}
-              {(pp?.verified_work_domain || pp?.is_mentor || pp?.is_seeking_mentor || (pp?.open_to ?? []).length > 0) && (
+              {(student || pp?.verified_work_domain || pp?.is_mentor || pp?.is_seeking_mentor || (pp?.open_to ?? []).length > 0) && (
                 <div className="flex flex-wrap gap-2 mt-4">
                   {pp?.verified_work_domain && (
                     <Badge className="gap-1 bg-primary/10 text-primary border-primary/20 hover:bg-primary/10" title="Confirmed with a code sent to a work email at this domain">
                       <BadgeCheck className="w-3.5 h-3.5" /> Verified at {pp.verified_work_domain}
+                    </Badge>
+                  )}
+                  {student && (
+                    <Badge className="gap-1 bg-primary/10 text-primary border-primary/20 hover:bg-primary/10">
+                      <GraduationCap className="w-3.5 h-3.5" /> {student}
                     </Badge>
                   )}
                   {pp?.is_mentor && (
@@ -576,6 +602,7 @@ const Profile = () => {
               </div>
               <div className="space-y-6">
                 {contactCard}
+                {educationCard}
                 {detailsCard}
               </div>
             </div>
@@ -588,6 +615,7 @@ const Profile = () => {
                 </p>
               )}
               {contactCard}
+              {educationCard}
               {detailsCard}
             </div>
           )}

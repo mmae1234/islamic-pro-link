@@ -10,7 +10,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { MapPin, MessageCircle, Calendar, Star, Users, Heart, Flag, MoreVertical } from 'lucide-react';
+import { MapPin, MessageCircle, Calendar, Star, Users, Heart, Flag, MoreVertical, GraduationCap } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Link } from 'react-router-dom';
 import ReportDialog from '@/components/ReportDialog';
@@ -36,6 +36,7 @@ interface Professional {
   is_mentor?: boolean | null;
   is_seeking_mentor?: boolean | null;
   open_to?: string[] | null;
+  is_student?: boolean | null;
   availability?: string | null;
   avatar_url?: string | null;
   profiles?: {
@@ -249,6 +250,12 @@ const ProfessionalCard = ({
                     {getFullName()}
                   </Link>
                   <div className="flex flex-wrap gap-2">
+                    {professional.is_student && (
+                      <Badge variant="outline" className="text-xs border-primary/30 text-primary">
+                        <GraduationCap className="w-3 h-3 mr-1" />
+                        Student
+                      </Badge>
+                    )}
                     {professional.is_mentor && (
                       <Badge variant="success" className="text-xs">
                         <Users className="w-3 h-3 mr-1" />

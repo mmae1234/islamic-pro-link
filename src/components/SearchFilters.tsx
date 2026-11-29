@@ -33,6 +33,7 @@ export type SearchFilterValues = {
   experienceMin: string;
   experienceMax: string;
   openTo: string[];
+  students: boolean;
 };
 
 interface SearchFiltersProps {
@@ -56,6 +57,7 @@ const SearchFilters = ({ onSearch, loading = false }: SearchFiltersProps) => {
     experienceMin: '',
     experienceMax: '',
     openTo: [] as string[],
+    students: false,
   });
 
   const addSkill = (skill: string) => {
@@ -94,6 +96,7 @@ const SearchFilters = ({ onSearch, loading = false }: SearchFiltersProps) => {
       experienceMin: '',
       experienceMax: '',
       openTo: [],
+      students: false,
     });
   };
 
@@ -292,6 +295,15 @@ const SearchFilters = ({ onSearch, loading = false }: SearchFiltersProps) => {
               onCheckedChange={(checked) => setFilters(prev => ({ ...prev, isMentor: checked as boolean }))}
             />
             <Label htmlFor="isMentor">Available to mentor</Label>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="students"
+              checked={filters.students}
+              onCheckedChange={(checked) => setFilters(prev => ({ ...prev, students: checked as boolean }))}
+            />
+            <Label htmlFor="students">Students</Label>
           </div>
         </div>
 

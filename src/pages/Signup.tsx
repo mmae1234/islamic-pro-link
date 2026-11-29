@@ -28,7 +28,7 @@ const Signup = () => {
 
   const rawType = searchParams.get('type') || searchParams.get('account_type');
   const preselectedParam: AccountType | null =
-    rawType === 'visitor' || rawType === 'professional' || rawType === 'business' || rawType === 'organization' ? rawType : null;
+    rawType === 'visitor' || rawType === 'professional' || rawType === 'student' || rawType === 'business' || rawType === 'organization' ? rawType : null;
   // Default to professional: the directory only grows from professional profiles.
   const preselected: AccountType = preselectedParam || 'professional';
   const src = searchParams.get('src') || 'generic';
@@ -80,6 +80,7 @@ const Signup = () => {
       if (!user) {
         setRole(selected);
         localStorage.setItem('pending_account_type', selected);
+        if (selected === 'student') localStorage.setItem('pending_student', '1');
         
         // Store business details for later use when creating business account
         if (selected === 'business' || selected === 'organization') {
@@ -109,6 +110,7 @@ const Signup = () => {
 
       // Update auth metadata
       if (selected === 'organization') localStorage.setItem('pending_business_kind', 'organization');
+      if (selected === 'student') localStorage.setItem('pending_student', '1');
       const { error: metaError } = await supabase.auth.updateUser({ data: { account_type: backendAccountType(selected) } });
       if (metaError) throw metaError;
 
@@ -121,6 +123,7 @@ const Signup = () => {
 
       // Redirect per role
       if (selected === 'visitor') navigate('/');
+      else if (selected === 'student') navigate('/edit-profile');
       else if (selected === 'professional') navigate('/dashboard/professional');
       else navigate('/dashboard/business');
     } catch (error: unknown) {

@@ -123,7 +123,7 @@ useEffect(() => {
         } else {
           const firstNameValidation = validateName(firstName);
           const lastNameValidation = validateName(lastName);
-          result = await signUp(emailValidation.sanitized, password, firstNameValidation.sanitized, lastNameValidation.sanitized, selectedRole);
+          result = await signUp(emailValidation.sanitized, password, firstNameValidation.sanitized, lastNameValidation.sanitized, selectedRole === 'student' ? 'professional' : selectedRole);
         }
         setAlreadyRegistered(result.alreadyRegistered);
         setSignupSuccess(true);

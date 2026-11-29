@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { saveEducation } from "@/lib/education";
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -206,6 +207,12 @@ const ProfileSetup = ({ onComplete }: ProfileSetupProps) => {
         if (professionalError) {
           console.error('Professional profile save error:', professionalError);
           throw professionalError;
+        }
+
+        // Also start the education list with this school.
+        if (profileData.university) {
+          const level = ({ high_school: 'high_school', associate: 'associate', bachelor: 'bachelor', bachelors: 'bachelor', master: 'master', masters: 'master', doctorate: 'doctorate', phd: 'doctorate' } as Record<string, string>)[String(profileData.education_level || '').toLowerCase()] ?? null;
+          await saveEducation(user.id, [{ school: profileData.university, degree_level: level, field_of_study: null, grad_year: null, is_current: false }]).catch(() => undefined);
         }
       }
 

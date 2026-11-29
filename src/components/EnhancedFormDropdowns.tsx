@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
 
 // Comprehensive universities list from various global rankings
-const UNIVERSITIES = [
+export const UNIVERSITIES = [
   // US Universities (Top Tier)
   'Harvard University', 'Stanford University', 'Massachusetts Institute of Technology (MIT)', 
   'Yale University', 'Princeton University', 'Columbia University', 'University of Pennsylvania',

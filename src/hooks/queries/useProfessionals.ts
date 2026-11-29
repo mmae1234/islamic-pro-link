@@ -27,6 +27,7 @@ export type ProfessionalListRow = DirectoryRpcRow & {
   university?: string | null;
   availability?: string | null;
   gender?: string | null;
+  is_student?: boolean | null;
   id?: string;
 };
 
@@ -72,6 +73,7 @@ export function useProfessionals(
         _max_experience: int(filters.experienceMax),
         _gender: normalizeFilter(filters.gender) ?? undefined,
         _open_to: many(filters.openTo),
+        _students: filters.students ? true : undefined,
       } as never);
 
       if (error) throw error;
