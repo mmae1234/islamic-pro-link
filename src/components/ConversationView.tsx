@@ -281,7 +281,7 @@ const ConversationView = ({ partnerId, partnerName, onBack }: ConversationViewPr
           <div>
             <CardTitle className="text-lg">{partnerName}</CardTitle>
             <p className="text-sm text-muted-foreground">
-              {messages.length} messages
+              {messages.length} {messages.length === 1 ? "message" : "messages"}
             </p>
           </div>
         </div>

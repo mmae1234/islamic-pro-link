@@ -22,11 +22,11 @@ const SearchSorting = ({ sortBy, sortOrder, onSortChange }: SearchSortingProps) 
   };
 
   return (
-    <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-lg border border-border/50">
-      <span className="text-sm font-medium text-foreground">Sort by:</span>
+    <div className="flex flex-wrap items-center gap-2 sm:gap-3 p-3 sm:p-4 bg-muted/30 rounded-lg border border-border/50">
+      <span className="text-sm font-medium text-foreground whitespace-nowrap">Sort by:</span>
       
       <Select value={sortBy} onValueChange={(value) => onSortChange(value, sortOrder)}>
-        <SelectTrigger className="w-48">
+        <SelectTrigger className="w-40 sm:w-48">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
