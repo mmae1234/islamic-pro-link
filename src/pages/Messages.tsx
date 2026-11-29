@@ -299,10 +299,10 @@ const Messages = () => {
                           key={conversation.partner_id}
                           className={`shadow-soft ${conversation.unread_count > 0 ? 'border-primary/50' : ''}`}
                         >
-                          <CardContent className="pt-6">
-                            <div className="flex items-start justify-between">
+                          <CardContent className="p-4 sm:pt-6 sm:px-6">
+                            <div className="flex items-start justify-between gap-2">
                               <div
-                                className="flex items-start gap-3 flex-1 cursor-pointer"
+                                className="flex items-start gap-3 flex-1 min-w-0 cursor-pointer"
                                 onClick={() => {
                                   setSelectedConversation({
                                     partnerId: conversation.partner_id,
@@ -310,33 +310,34 @@ const Messages = () => {
                                   });
                                 }}
                               >
-                                <div className="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center">
+                                <div className="w-10 h-10 shrink-0 bg-gradient-primary rounded-full flex items-center justify-center">
                                   <span className="text-primary-foreground font-semibold text-sm">
-                                    {conversation.partner_name.split(' ').map(n => n[0]).join('') || 'U'}
+                                    {conversation.partner_name.split(' ').map(n => n[0]).join('').slice(0, 2) || 'U'}
                                   </span>
                                 </div>
-                                <div className="flex-1">
+                                <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2 mb-1">
-                                    <h3 className="font-medium text-foreground">
+                                    <h3 className="font-medium text-foreground truncate">
                                       {conversation.partner_name}
                                     </h3>
                                     {conversation.unread_count > 0 && (
                                       <Badge variant="destructive" className="text-xs">{conversation.unread_count}</Badge>
                                     )}
                                   </div>
-                                  <p className="text-sm text-muted-foreground">
+                                  <p className="text-sm text-muted-foreground line-clamp-2 break-words">
                                     {conversation.last_message || 'No messages yet'}
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <p className="text-xs text-muted-foreground">
+                              <div className="flex items-center gap-1 shrink-0">
+                                <p className="text-xs text-muted-foreground whitespace-nowrap">
                                   {formatTime(conversation.last_message_time)}
                                 </p>
                                 <Button
                                   variant="ghost"
                                   size="sm"
                                   className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                                  aria-label={`Delete conversation with ${conversation.partner_name}`}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     deleteConversation(conversation.partner_id);

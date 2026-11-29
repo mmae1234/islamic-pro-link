@@ -226,7 +226,7 @@ const Search = () => {
         <div className="mt-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h2 className="text-xl font-semibold text-foreground">
-              Search Results ({professionals.length} professionals found)
+              Search Results ({professionals.length} {professionals.length === 1 ? "professional" : "professionals"} found)
             </h2>
 
             {professionals.length > 0 && (
