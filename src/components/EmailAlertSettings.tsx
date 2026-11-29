@@ -21,6 +21,8 @@ const EmailAlertSettings = () => {
   // null = column not available yet (migration not applied) -> hide the row
   const [weekly, setWeekly] = useState<boolean | null>(null);
   const [savingWeekly, setSavingWeekly] = useState(false);
+  const [jobAlerts, setJobAlerts] = useState<boolean | null>(null);
+  const [savingJobs, setSavingJobs] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -41,6 +43,14 @@ const EmailAlertSettings = () => {
         .maybeSingle();
       if (cancelled) return;
       if (!weeklyRes.error && weeklyRes.data) setWeekly(weeklyRes.data.weekly_digest !== false);
+      const jobsRes = await supabase
+        .from("profiles")
+        .select("job_alerts" as never)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      const jobsRow = jobsRes.data as { job_alerts?: boolean } | null;
+      if (!jobsRes.error && jobsRow) setJobAlerts(jobsRow.job_alerts !== false);
     })();
     return () => {
       cancelled = true;
@@ -101,6 +111,27 @@ const EmailAlertSettings = () => {
     });
   };
 
+  const handleJobsChange = async (next: boolean) => {
+    if (!user) return;
+    const previous = jobAlerts;
+    setJobAlerts(next);
+    setSavingJobs(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ job_alerts: next } as never)
+      .eq("user_id", user.id);
+    setSavingJobs(false);
+    if (error) {
+      setJobAlerts(previous);
+      toast({ title: "Couldn't save", description: "Your job alert setting wasn't changed. Please try again.", variant: "destructive" });
+      return;
+    }
+    toast({
+      title: next ? "Job alerts on" : "Job alerts off",
+      description: next ? "We'll email you weekly when matching opportunities are posted." : "You won't get job alert emails.",
+    });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -150,6 +181,27 @@ const EmailAlertSettings = () => {
               checked={weekly}
               disabled={savingWeekly}
               onCheckedChange={handleWeeklyChange}
+              className="shrink-0"
+            />
+          </div>
+        )}
+        {jobAlerts !== null && (
+          <div className="flex items-start justify-between gap-4 pt-5 mt-5 border-t border-border">
+            <div className="space-y-1">
+              <Label htmlFor="job-alerts" className="text-base">
+                Weekly job alerts
+              </Label>
+              <p id="job-alerts-help" className="text-sm text-muted-foreground">
+                Once a week, only if new jobs, internships or volunteer roles match the "Open to" tags on your
+                profile. No tags, no emails.
+              </p>
+            </div>
+            <Switch
+              id="job-alerts"
+              aria-describedby="job-alerts-help"
+              checked={jobAlerts}
+              disabled={savingJobs}
+              onCheckedChange={handleJobsChange}
               className="shrink-0"
             />
           </div>
