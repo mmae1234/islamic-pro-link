@@ -94,6 +94,7 @@ const Organizations = lazyWithRetry(() => import("./pages/Organizations"));
 const JoinInvite = lazyWithRetry(() => import("./pages/JoinInvite"));
 const EventDetail = lazyWithRetry(() => import("./pages/EventDetail"));
 const JobDetail = lazyWithRetry(() => import("./pages/JobDetail"));
+const Unsubscribed = lazyWithRetry(() => import("./pages/Unsubscribed"));
 const Careers = lazyWithRetry(() => import("./pages/Careers"));
 const Scholarships = lazyWithRetry(() => import("./pages/Scholarships"));
 const EditProfile = lazyWithRetry(() => import("./pages/EditProfile"));
@@ -235,6 +236,7 @@ const App = () => {
                     <Route path="/join/:code" element={<JoinInvite />} />
                     <Route path="/events/:id" element={<EventDetail />} />
                     <Route path="/jobs/:id" element={<JobDetail />} />
+                    <Route path="/unsubscribed" element={<Unsubscribed />} />
                     <Route path="/careers" element={<Careers />} />
                     <Route path="/scholarships" element={<Scholarships />} />
                     <Route
