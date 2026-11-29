@@ -132,6 +132,7 @@ const Search = () => {
     skills: string[];
     gender: string;
     openTo: string[];
+    students: boolean;
   }>;
 
   const handleSearch = (next: SearchFilterPayload = {}) => {
@@ -151,6 +152,7 @@ const Search = () => {
       skills: next.skills,
       gender: next.gender,
       openTo: next.openTo,
+      students: !!next.students,
     });
   };
 

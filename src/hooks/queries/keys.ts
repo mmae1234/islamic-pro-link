@@ -25,6 +25,7 @@ export type ProfessionalFilters = {
   skills?: string[];
   gender?: string;
   openTo?: string[];
+  students?: boolean;
 };
 
 export type BusinessFilters = {

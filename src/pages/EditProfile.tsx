@@ -16,13 +16,14 @@ import {
   CountrySelect, 
   StateProvinceSelect, 
   CitySelect, 
-  UniversitySelect, 
   SectorSelect, 
   OccupationSelect,
   AvailabilitySelect 
 } from "@/components/EnhancedFormDropdowns";
 import { SearchableMultiSelect } from "@/components/SearchableMultiSelect";
 import WorkEmailVerify from "@/components/WorkEmailVerify";
+import EducationEditor from "@/components/EducationEditor";
+import { saveEducation, sortEducation, type Education } from "@/lib/education";
 import { validateHttpUrl, validatePhoneNumber } from "@/lib/url-validation";
 
 const LANGUAGES = [
@@ -64,7 +65,7 @@ const EditProfile = () => {
   const [city, setCity] = useState('');
   const [sector, setSector] = useState('');
   const [occupation, setOccupation] = useState('');
-  const [university, setUniversity] = useState('');
+  const [education, setEducation] = useState<Education[]>([]);
   const [experienceYears, setExperienceYears] = useState('');
   const [skills, setSkills] = useState<string[]>([]);
   const [languages, setLanguages] = useState<string[]>([]);
@@ -136,6 +137,19 @@ const EditProfile = () => {
         throw professionalError;
       }
 
+      // Education list (up to 10 schools)
+      const { data: eduRows } = await (supabase as unknown as { from: (t: string) => { select: (c: string) => { eq: (k: string, v: string) => Promise<{ data: Education[] | null }> } } })
+        .from('professional_education')
+        .select('id, school, degree_level, field_of_study, grad_year, is_current, position')
+        .eq('user_id', user!.id);
+      const eduList = sortEducation(eduRows ?? []);
+      // Signed up as a student: start with a "currently studying" school.
+      let pendingStudent = false;
+      try { pendingStudent = localStorage.getItem('pending_student') === '1'; localStorage.removeItem('pending_student'); } catch { /* storage unavailable */ }
+      setEducation(eduList.length === 0 && pendingStudent
+        ? [{ school: '', degree_level: 'bachelor', field_of_study: null, grad_year: null, is_current: true }]
+        : eduList);
+
       if (professionalData) {
         setHasProfessional(true);
         setBio(professionalData.bio || '');
@@ -145,7 +159,6 @@ const EditProfile = () => {
         setCity(professionalData.city || '');
         setSector(professionalData.sector || '');
         setOccupation(professionalData.occupation || '');
-        setUniversity(professionalData.university || '');
         setExperienceYears(professionalData.experience_years?.toString() || '');
         setSkills(professionalData.skills || []);
         setLanguages(professionalData.languages || []);
@@ -240,7 +253,6 @@ const EditProfile = () => {
             city,
             sector,
             occupation,
-            university,
             experience_years: experienceYears ? parseInt(experienceYears) : null,
             skills,
             languages,
@@ -263,6 +275,8 @@ const EditProfile = () => {
         );
 
       if (professionalError) throw professionalError;
+
+      await saveEducation(user.id, education);
 
       // A "just looking" (visitor) account that fills in a professional
       // profile becomes a professional account.
@@ -457,14 +471,6 @@ const EditProfile = () => {
                   />
                 </div>
                 <div>
-                  <Label>University/School</Label>
-                  <UniversitySelect
-                    value={university}
-                    onValueChange={setUniversity}
-                    placeholder="Select your university"
-                  />
-                </div>
-                <div>
                   <Label htmlFor="experienceYears">Years of Experience</Label>
                   <Input
                     id="experienceYears"
@@ -559,6 +565,8 @@ const EditProfile = () => {
                   })}
                 </div>
               </div>
+
+              <EducationEditor value={education} onChange={setEducation} />
 
               {hasProfessional && <WorkEmailVerify verifiedDomain={workDomain} onChange={setWorkDomain} />}
 

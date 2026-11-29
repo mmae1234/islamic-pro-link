@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
-import { Users, Briefcase, Building2, Landmark } from "lucide-react";
+import { Users, Briefcase, Building2, Landmark, GraduationCap } from "lucide-react";
 
 // "organization" is a business account with kind = organization (mosque, MSA,
 // association, charity, school). Stored server-side as role "business".
-export type AccountType = "visitor" | "professional" | "business" | "organization";
+// "student" is a professional account that starts with a current school.
+export type AccountType = "visitor" | "professional" | "student" | "business" | "organization";
 
 /** Account type as stored in profiles.role. */
-export const backendAccountType = (t: AccountType) => (t === "organization" ? "business" : t);
+export const backendAccountType = (t: AccountType) =>
+  t === "organization" ? "business" : t === "student" ? "professional" : t;
 
 interface RoleSelectionProps {
   defaultValue?: AccountType;
@@ -29,9 +31,15 @@ const roleOptions: Array<{
     id: "professional",
     title: "I'm a working professional",
     description:
-      "Get a profile in the directory, connect with other Muslim professionals, and find or offer mentorship. Students and job seekers welcome.",
+      "Get a profile in the directory, connect with other Muslim professionals, and find or offer mentorship. Job seekers welcome.",
     Icon: Briefcase,
     recommended: true,
+  },
+  {
+    id: "student",
+    title: "I'm a student",
+    description: "Find mentors, internships and Muslim professionals in your field. Same profile as professionals, with your school first.",
+    Icon: GraduationCap,
   },
   {
     id: "business",
