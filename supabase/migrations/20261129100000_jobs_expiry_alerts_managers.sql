@@ -194,7 +194,7 @@ BEGIN
   members AS (
     SELECT pp.user_id, pp.open_to, pp.country, pp.state_province,
            EXISTS (SELECT 1 FROM public.professional_education e WHERE e.user_id = pp.user_id AND e.is_current) AS is_student,
-           p.first_name, u.email
+           p.first_name, u.email::text AS email
     FROM public.professional_profiles pp
     JOIN public.profiles p ON p.user_id = pp.user_id
     JOIN auth.users u ON u.id = pp.user_id
