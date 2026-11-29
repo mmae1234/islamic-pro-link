@@ -280,10 +280,10 @@ const Messages = () => {
 
             <TabsContent value="inbox" className="space-y-6">
               <Card>
-                <CardHeader>
+                <CardHeader className="px-4 sm:px-6">
                   <CardTitle>Conversations</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-3 sm:px-6">
                   {conversations.length === 0 ? (
                     <div className="text-center py-12">
                       <Inbox className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -293,7 +293,7 @@ const Messages = () => {
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3 sm:space-y-4">
                       {conversations.map((conversation) => (
                         <Card
                           key={conversation.partner_id}
@@ -327,10 +327,13 @@ const Messages = () => {
                                   <p className="text-sm text-muted-foreground line-clamp-2 break-words">
                                     {conversation.last_message || 'No messages yet'}
                                   </p>
+                                  <p className="text-xs text-muted-foreground mt-1 sm:hidden">
+                                    {formatTime(conversation.last_message_time)}
+                                  </p>
                                 </div>
                               </div>
                               <div className="flex items-center gap-1 shrink-0">
-                                <p className="text-xs text-muted-foreground whitespace-nowrap">
+                                <p className="hidden sm:block text-xs text-muted-foreground whitespace-nowrap">
                                   {formatTime(conversation.last_message_time)}
                                 </p>
                                 <Button
