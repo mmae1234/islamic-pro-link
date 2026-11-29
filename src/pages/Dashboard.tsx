@@ -1,4 +1,5 @@
 import InviteCard from "@/components/InviteCard";
+import ManagedPagesCard from "@/components/ManagedPagesCard";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -342,6 +343,8 @@ const Dashboard = () => {
                   </CardContent>
                 </Card>
               )}
+
+              {user && <ManagedPagesCard />}
 
               {user && <InviteCard userId={user.id} />}
 

@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
@@ -24,10 +25,36 @@ interface BusinessLinkRequestsProps {
   businessId: string;
   /** Organizations call them members ("I'm a member") instead of team. */
   isOrganization?: boolean;
+  /** Only the owner approves members and chooses managers. */
+  isOwner?: boolean;
 }
 
-const BusinessLinkRequests = ({ businessId, isOrganization = false }: BusinessLinkRequestsProps) => {
+const BusinessLinkRequests = ({ businessId, isOrganization = false, isOwner = true }: BusinessLinkRequestsProps) => {
   const { toast } = useToast();
+  const [managers, setManagers] = useState<Set<string>>(new Set());
+  const [savingManager, setSavingManager] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.rpc("list_business_managers" as never, { _business_id: businessId } as never).then(({ data }) => {
+      setManagers(new Set(((data ?? []) as unknown as Array<string | { list_business_managers: string }>).map((x) => (typeof x === "string" ? x : x.list_business_managers))));
+    });
+  }, [businessId]);
+
+  const toggleManager = async (userId: string, on: boolean) => {
+    setSavingManager(userId);
+    const { error } = await supabase.rpc("set_business_manager" as never, { _business_id: businessId, _user_id: userId, _on: on } as never);
+    setSavingManager(null);
+    if (error) {
+      toast({ title: "Couldn't update", description: error.message, variant: "destructive" });
+      return;
+    }
+    setManagers((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(userId); else next.delete(userId);
+      return next;
+    });
+    toast({ title: on ? "Manager added" : "Manager removed", description: on ? "They can now edit this page and post events and jobs." : undefined });
+  };
   const [loading, setLoading] = useState(true);
   const [actioningId, setActioningId] = useState<string | null>(null);
   const [requests, setRequests] = useState<PendingLink[]>([]);
@@ -122,7 +149,7 @@ const BusinessLinkRequests = ({ businessId, isOrganization = false }: BusinessLi
 
   return (
     <>
-      <section aria-labelledby="link-requests-heading">
+      {isOwner && <section aria-labelledby="link-requests-heading">
         <Card className="shadow-soft">
           <CardHeader>
             <CardTitle id="link-requests-heading">Link Requests</CardTitle>
@@ -186,7 +213,7 @@ const BusinessLinkRequests = ({ businessId, isOrganization = false }: BusinessLi
             )}
           </CardContent>
         </Card>
-      </section>
+      </section>}
 
       <section aria-labelledby="linked-pros-heading" className="mt-6">
         <Card className="shadow-soft">
@@ -194,6 +221,7 @@ const BusinessLinkRequests = ({ businessId, isOrganization = false }: BusinessLi
             <CardTitle id="linked-pros-heading">{isOrganization ? "Members" : "Linked Professionals"}</CardTitle>
             <p className="text-sm text-muted-foreground">
               {isOrganization ? "Members shown on your organization's page." : "Your team as shown on your business page."}
+              {isOwner && ` Turn on Manager to let someone edit the page and post ${isOrganization ? "events and jobs" : "jobs"}. Only you can change managers or remove the page.`}
             </p>
           </CardHeader>
           <CardContent>
@@ -224,16 +252,30 @@ const BusinessLinkRequests = ({ businessId, isOrganization = false }: BusinessLi
                           {link.role_title && <p className="text-xs text-muted-foreground">Role: {link.role_title}</p>}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Button
+                      <div className="flex items-center gap-3">
+                        {isOwner && (
+                          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Switch
+                              checked={managers.has(link.professional_user_id)}
+                              disabled={savingManager === link.professional_user_id}
+                              onCheckedChange={(v) => toggleManager(link.professional_user_id, v)}
+                              aria-label={`Let ${name} manage this page`}
+                            />
+                            Manager
+                          </label>
+                        )}
+                        {!isOwner && managers.has(link.professional_user_id) && (
+                          <span className="text-xs text-muted-foreground">Manager</span>
+                        )}
+                        {isOwner && <Button
                           size="sm"
                           variant="outline"
                           onClick={() => handleDelink(link.id)}
                           disabled={actioningId === link.id}
                           aria-label="Delink professional"
                         >
-                          Delink
-                        </Button>
+                          Remove
+                        </Button>}
                       </div>
                     </li>
                   );
