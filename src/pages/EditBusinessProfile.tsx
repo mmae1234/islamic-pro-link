@@ -79,11 +79,12 @@ const EditBusinessProfile = () => {
   const loadBusinessProfile = async () => {
     try {
       // Check if user has a business account
-      const { data: businessData, error: businessError } = await supabase
-        .from('business_accounts')
-        .select('*')
-        .eq('owner_id', user?.id)
-        .maybeSingle();
+      // ?id= edits a page you manage; otherwise your own page.
+      const pageId = new URLSearchParams(window.location.search).get('id');
+      const base = supabase.from('business_accounts').select('*');
+      const { data: businessData, error: businessError } = await (pageId
+        ? base.eq('id', pageId).maybeSingle()
+        : base.eq('owner_id', user?.id ?? '').maybeSingle());
 
       if (businessError && businessError.code !== 'PGRST116') {
         throw businessError;

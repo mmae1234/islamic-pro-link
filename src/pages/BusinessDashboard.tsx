@@ -2,7 +2,7 @@ import OpportunitiesManager from "@/components/OpportunitiesManager";
 import InviteCard from "@/components/InviteCard";
 import { formatPhone } from "@/lib/formatPhone";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,7 +20,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ORG_TYPES, orgTypeLabel } from "@/lib/orgTypes";
 
 interface BusinessAccount { 
-  id: string; 
+  id: string;
+  owner_id?: string;
   name: string | null; 
   status: string;
   logo_url?: string;
@@ -59,15 +60,25 @@ const BusinessDashboard = () => {
 
   useEffect(() => setSeo('Business Dashboard – Muslim Professionals Network', 'Create and manage your business profile'), []);
 
+  const [searchParams] = useSearchParams();
+  const pageId = searchParams.get('id');
+  const isOwner = !!account && !!user && account.owner_id === user.id;
+
   useEffect(() => {
     const load = async () => {
       if (!user) return;
+      // ?id= opens a page you own or manage; otherwise your own page, else the
+      // first page you manage.
+      let targetId = pageId;
+      if (!targetId) {
+        const { data: managed } = await supabase.rpc('my_managed_businesses' as never);
+        const list = (managed ?? []) as Array<{ id: string; is_owner: boolean }>;
+        targetId = (list.find((b) => b.is_owner) ?? list[0])?.id ?? null;
+      }
       const [bizRes, profRes] = await Promise.all([
-        supabase
-          .from('business_accounts')
-          .select('*')
-          .eq('owner_id', user.id)
-          .maybeSingle(),
+        targetId
+          ? supabase.from('business_accounts').select('*').eq('id', targetId).maybeSingle()
+          : Promise.resolve({ data: null }),
         supabase
           .from('profiles')
           .select('role')
@@ -81,7 +92,7 @@ const BusinessDashboard = () => {
       setLoading(false);
     };
     load();
-  }, [user]);
+  }, [user, pageId]);
 
   const createBusiness = async () => {
     if (!user) return;
@@ -222,7 +233,7 @@ const BusinessDashboard = () => {
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-3 pt-4 border-t">
                   <Button asChild variant="accent">
-                    <Link to="/edit-business-profile">
+                    <Link to={isOwner ? "/edit-business-profile" : `/edit-business-profile?id=${account.id}`}>
                       <Edit className="w-4 h-4 mr-2" />
                       {isOrg ? 'Edit Organization Profile' : 'Edit Business Profile'}
                     </Link>
@@ -230,10 +241,17 @@ const BusinessDashboard = () => {
                   <Button asChild variant="outline">
                     <Link to={`/business/${account.id}`}>View Public Profile</Link>
                   </Button>
-                  <Button asChild variant="outline">
-                    <Link to="/messages">Messages</Link>
-                  </Button>
+                  {isOwner && (
+                    <Button asChild variant="outline">
+                      <Link to="/messages">Messages</Link>
+                    </Button>
+                  )}
                 </div>
+                {!isOwner && (
+                  <p className="text-sm text-muted-foreground">
+                    You're a manager of this page: you can edit it and post {isOrg ? 'events and jobs' : 'jobs'}. Messages to the page go to its owner.
+                  </p>
+                )}
               </div>
             ) : isBusinessUser ? (
               <div className="space-y-4">
@@ -312,7 +330,7 @@ const BusinessDashboard = () => {
 
         {account && (
           <div className="mt-8">
-            <BusinessLinkRequests businessId={account.id} isOrganization={isOrg} />
+            <BusinessLinkRequests businessId={account.id} isOrganization={isOrg} isOwner={isOwner} />
           </div>
         )}
       </main>
