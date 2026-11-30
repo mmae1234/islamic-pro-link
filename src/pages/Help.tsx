@@ -154,6 +154,16 @@ const Help = () => {
                   </ul>
                 </div>
                 <div>
+                  <h3 className="font-semibold mb-2">Who runs this site, and who sees my data?</h3>
+                  <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                    <li>The site is run by Tajdeed Tech, an independent, Muslim-owned company. It isn't funded by or affiliated with any government agency.</li>
+                    <li>No ads, no ad trackers, and we never sell or rent your information.</li>
+                    <li>We only ask for professional information, never your religious practice, sect, mosque or immigration status.</li>
+                    <li>We share data with authorities only when legally compelled (a subpoena or court order), share only what's required, and tell you first unless the law forbids it.</li>
+                    <li>You can delete your account at any time in Settings → Account. More in our <a href="/privacy" className="text-primary hover:underline">Privacy Policy</a>.</li>
+                  </ul>
+                </div>
+                <div>
                   <h3 className="font-semibold mb-2">Blocking & Reporting</h3>
                   <p className="text-muted-foreground mb-2">You have tools to keep your experience safe:</p>
                   <ul className="list-disc pl-5 space-y-1 text-muted-foreground">

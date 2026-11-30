@@ -2,6 +2,7 @@ import { useCanonicalUrl } from "@/hooks/useCanonicalUrl";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import TrustSection from "@/components/TrustSection";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
@@ -216,6 +217,8 @@ const About = () => {
             </div>
           </div>
         </section>
+
+        <TrustSection />
 
         {/* CTA Section */}
         <section className="py-16 sm:py-20 bg-gradient-primary text-primary-foreground">

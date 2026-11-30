@@ -3,6 +3,7 @@ import { Suspense, useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Features from "@/components/Features";
+import TrustSection from "@/components/TrustSection";
 import Footer from "@/components/Footer";
 import SafeModeIndex from "@/components/SafeModeIndex";
 import { Loader2 } from "lucide-react";
@@ -101,6 +102,7 @@ const Index = () => {
           <main>
             <Hero />
             <Features />
+            <TrustSection compact />
           </main>
           <Footer />
         </Suspense>
