@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCanonicalUrl } from "@/hooks/useCanonicalUrl";
 
-const LAST_UPDATED = "November 25, 2026";
+const LAST_UPDATED = "November 29, 2026";
 
 const Privacy = () => {
   useCanonicalUrl("/privacy");
@@ -15,11 +15,23 @@ const Privacy = () => {
           <p className="text-sm text-muted-foreground mb-8">Last updated: {LAST_UPDATED}</p>
 
           <p className="mb-6">
-            Muslim Professionals Network ("we", "us", "our") operates{" "}
+            Muslim Professionals Network ("we", "us", "our") is run by Tajdeed Tech, an independent,
+            Muslim-owned company, and operates{" "}
             <a href="https://www.muslimprosnet.com">www.muslimprosnet.com</a> (the "Service"). This
             Privacy Policy explains what information we collect, how we use it, who we share it
             with, and the choices you have. By using the Service you agree to this policy.
           </p>
+
+          <section className="mb-8 rounded-lg border p-5 bg-muted/30">
+            <h2 className="text-xl font-semibold mb-3">In plain words</h2>
+            <ul className="list-disc pl-6 space-y-1">
+              <li>We are independent. We are not funded by, or affiliated with, any government agency.</li>
+              <li>We don't show ads, don't use advertising trackers, and never sell or rent your information.</li>
+              <li>We only ask for professional information. We never ask about religious practice, sect, mosque, or immigration status.</li>
+              <li>We share member data with government or law enforcement only when legally compelled, share only what is required, and tell you first unless the law forbids it (see section 4).</li>
+              <li>You can hide your profile from visitors, limit who can message you, block anyone, and delete your account at any time.</li>
+            </ul>
+          </section>
 
           <section className="mb-8">
             <h2 className="text-2xl font-semibold mb-4">1. Information We Collect</h2>
@@ -87,7 +99,8 @@ const Privacy = () => {
                   <li>Sentry — error monitoring (when enabled).</li>
                 </ul>
               </li>
-              <li><strong>Legal and safety:</strong> when required by law, valid legal process, or to protect the rights, safety, or property of our users or the Service.</li>
+              <li><strong>Government and law enforcement:</strong> only when we are legally compelled to, such as by a valid subpoena, court order, or warrant. We do not respond to informal requests. We disclose only the information the order requires, and we notify the affected member before disclosing, unless the law or the order forbids it.</li>
+              <li><strong>Emergencies:</strong> if we believe in good faith that sharing limited information is necessary to prevent imminent death or serious physical harm.</li>
               <li><strong>Business transfers:</strong> in connection with a merger, acquisition, or sale of assets, subject to standard confidentiality protections.</li>
             </ul>
           </section>
