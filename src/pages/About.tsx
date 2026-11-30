@@ -8,20 +8,46 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { setSEOTitle, setSEOMeta } from "@/lib/utils";
 import { useEffect } from "react";
-import { 
-  Heart, 
-  Users, 
-  Globe, 
-  Target,
-  CheckCircle,
-  Star,
-  Network,
-  Handshake,
-  BookOpen,
-  Building,
-  Award,
-  MessageCircle
-} from "lucide-react";
+import { Network, Handshake, Building, Briefcase, Landmark, GraduationCap, Star } from "lucide-react";
+
+const FEATURES = [
+  {
+    Icon: Network,
+    title: "Discover & Connect",
+    text: "Find and connect with Muslim professionals across fields and cities, filtered by industry, location, skills and more.",
+    tint: "bg-primary/10 text-primary",
+  },
+  {
+    Icon: Handshake,
+    title: "Mentorship",
+    text: "Offer or seek one-on-one mentorship to guide career growth and share knowledge.",
+    tint: "bg-accent/10 text-accent",
+  },
+  {
+    Icon: Briefcase,
+    title: "Jobs & Opportunities",
+    text: "Jobs, internships, contract work and volunteer roles posted by Muslim-owned businesses and organizations.",
+    tint: "bg-primary-glow/10 text-primary-glow",
+  },
+  {
+    Icon: GraduationCap,
+    title: "Students",
+    text: "Find mentors and internships, and connect with professionals in the field you're studying.",
+    tint: "bg-primary/10 text-primary",
+  },
+  {
+    Icon: Building,
+    title: "Muslim-Owned Businesses",
+    text: "Showcase your business and services, or find and support Muslim-owned businesses.",
+    tint: "bg-accent/10 text-accent",
+  },
+  {
+    Icon: Landmark,
+    title: "Organizations & Events",
+    text: "Mosques, student associations and nonprofits share their events with the community.",
+    tint: "bg-primary-glow/10 text-primary-glow",
+  },
+];
 
 const About = () => {
   useCanonicalUrl("/about");
@@ -62,10 +88,10 @@ const About = () => {
               
               <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
                 <p className="text-lg leading-relaxed">
-                  This platform began during a period of personal challenge, while I was unemployed. I wanted to 
-                  turn that moment into something meaningful: an opportunity to serve others for the sake of 
-                  Allah. Muslim Professionals Network is the result, a community built to help Muslims find 
-                  support, guidance, and opportunities through one another.
+                  Muslim Professionals Network started during a hard season, when our founder was between jobs.
+                  Rather than let that moment pass, he wanted to turn it into something meaningful: a way to serve
+                  others for the sake of Allah. The result is a community built to help Muslims find support,
+                  guidance, and opportunities through one another.
                 </p>
                 
                 <blockquote className="border-l-4 border-primary pl-6 my-8 bg-muted/30 p-6 rounded-r-lg">
@@ -75,7 +101,7 @@ const About = () => {
                     Allah will remove one of his troubles on the Day of Resurrection."
                   </p>
                   <cite className="text-sm text-muted-foreground font-normal">
-                    — Prophet Muhammad (ﷺ)
+                    — Prophet Muhammad (ﷺ), Sahih al-Bukhari 2442 and Sahih Muslim 2580 (abridged)
                   </cite>
                 </blockquote>
                 
@@ -95,117 +121,26 @@ const About = () => {
                 What You Can Do Here
               </h2>
               <p className="text-lg text-muted-foreground mb-12 text-center max-w-2xl mx-auto">
-                On the platform, members can:
+                For professionals, students, Muslim-owned businesses, and organizations like mosques and
+                student associations. Free to join, with no ads, and supported by community donations.
               </p>
-              
+
               <div className="grid sm:grid-cols-2 gap-6 lg:gap-8">
-                <Card className="shadow-soft hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Network className="w-6 h-6 text-primary" />
+                {FEATURES.map(({ Icon, title, text, tint }) => (
+                  <Card key={title} className="shadow-soft hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-4">
+                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${tint}`}>
+                          <Icon className="w-6 h-6" aria-hidden="true" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
+                          <p className="text-muted-foreground text-sm leading-relaxed">{text}</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          Discover & Connect
-                        </h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          Discover and connect with Muslim professionals from diverse industries and countries.
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-soft hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Handshake className="w-6 h-6 text-accent" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          Mentorship
-                        </h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          Offer or seek mentorship to help guide career growth and share knowledge.
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-soft hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-primary-glow/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Building className="w-6 h-6 text-primary-glow" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          Business Showcase
-                        </h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          Showcase businesses and services to a values-driven community.
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-soft hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-6 h-6 text-accent" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          Career Opportunities
-                        </h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          Explore career and internship opportunities shared by members and partners.
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-soft hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Award className="w-6 h-6 text-primary" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          Scholarships & Support
-                        </h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          Discover scholarships designed to support Muslim students and young professionals.
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-soft hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 bg-primary-glow/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <MessageCircle className="w-6 h-6 text-primary-glow" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-2">
-                          Professional Exchange
-                        </h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          Exchange opportunities from jobs to collaborations in a trusted environment.
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
 
               <div className="mt-12 text-center">
@@ -234,19 +169,24 @@ const About = () => {
                 Join Muslim Professionals Network today and connect with professionals who understand 
                 your journey and share your values.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button variant="secondary" size="lg" asChild>
-                  <Link to="/search">Find Professionals</Link>
-                </Button>
-                {!user && (
+              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                {user ? (
                   <Button variant="secondary" size="lg" asChild>
-                    <Link to="/login">Join Our Community</Link>
+                    <Link to="/search">Find Professionals</Link>
+                  </Button>
+                ) : (
+                  <Button variant="secondary" size="lg" asChild>
+                    <Link to="/signup">Join free</Link>
                   </Button>
                 )}
-                <Button variant="secondary" size="lg" asChild>
-                  <Link to="/donations">Support Our Mission</Link>
+                <Button variant="outline" size="lg" asChild className="bg-transparent border-primary-foreground/60 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+                  <Link to="/careers">Browse jobs</Link>
                 </Button>
               </div>
+              <p className="mt-6 text-sm text-primary-foreground/80">
+                Want to help keep it free?{" "}
+                <Link to="/donations" className="font-semibold !text-primary-foreground underline underline-offset-4 hover:opacity-90">Support our mission</Link>
+              </p>
             </div>
           </div>
         </section>
